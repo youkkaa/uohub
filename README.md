@@ -23,10 +23,9 @@ The interface is in English and Russian.
 
 | Device | Status | What works |
 |---|---|---|
-| PRO X2 SUPERSTRIKE mouse | ✅ Tested over the receiver | DPI, buttons, profiles |
+| PRO X2 SUPERSTRIKE mouse | ✅ Tested over the receiver and on the cable | DPI, buttons, profiles |
 | PRO X 2 LIGHTSPEED headset | ✅ Tested over the receiver | Equalizer |
 | StreamCam | ✅ Tested | Preview, picture settings, modes |
-| PRO X2 SUPERSTRIKE on the cable | 🟡 Should work, not tested | Same as over the receiver |
 | Other Logitech webcams | 🟡 Should work, not tested | Whatever the camera offers to the standard Linux driver |
 | Other mice and headsets, keyboards, microphones, lights, wheels | ❌ Not supported | |
 

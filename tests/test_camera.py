@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-import json, os, tempfile, unittest
+import contextlib, io, json, os, tempfile, unittest
+from unittest import mock
 import fakes
 import camera as C
 from hid import DeviceError
@@ -100,6 +101,66 @@ class Camera(unittest.TestCase):
             c.select("old")
             self.assertEqual((c.hw["zoom"], c.hw["brightness"]), (270, 90))
             self.assertRaises(DeviceError, c.set, zoom=280)
+
+    def test_first_look_is_remembered(self):
+        """Settings made in another program survive a replug even if nothing was changed in the window."""
+        with FakeCamera() as c:
+            c.hw["brightness"] = 133
+            c.restore()                                # the udev service only reads the file
+            self.assertFalse(os.path.exists(C.CONFIG))
+            c.sync()
+        with FakeCamera() as c:
+            c.sync()
+            self.assertEqual(c.hw["brightness"], 133)
+
+    def test_change_right_after_replug_keeps_the_rest(self):
+        with FakeCamera() as c:
+            c.set(brightness=133, zoom=140)
+        with FakeCamera() as c:                        # defaults again, and the service has not been here yet
+            c.set(zoom=120)
+            self.assertEqual((c.hw["brightness"], c.hw["zoom"]), (133, 120))
+            self.assertEqual(c.load()["current"]["brightness"], 133)
+
+    def test_one_refused_value_does_not_stop_the_others(self):
+        class Picky(FakeCamera):
+            def put(self, k, v):
+                if k == "zoom":
+                    raise DeviceError("refused")
+                super().put(k, v)
+        with FakeCamera() as c:
+            c.set(brightness=133, zoom=140, flicker=1)
+        with Picky() as c, contextlib.redirect_stderr(io.StringIO()):
+            c.sync()
+            self.assertEqual((c.hw["brightness"], c.hw["flicker"], c.hw["zoom"]), (133, 1, 100))
+            c.set(brightness=90)
+            self.assertEqual(c.hw["brightness"], 90)
+
+    def test_unusable_saved_values_are_skipped(self):
+        with FakeCamera() as c:
+            c.store({"mode": "m", "modes": {"m": {"zoom": None, "brightness": 90}, "bad": 5},
+                     "current": {"zoom": "big", "brightness": 133, "unknown": 1}})
+            c.sync()
+            self.assertEqual((c.hw["zoom"], c.hw["brightness"], c.state()["modes"]), (100, 133, ["m"]))
+            c.select("m")
+            self.assertEqual(c.hw["brightness"], 90)
+
+    def test_service_restores_every_camera(self):
+        seen, tries = [], []
+
+        class Cam(FakeCamera):
+            def __init__(self, id_=None):
+                super().__init__()
+                tries.append(id_)
+                if len(tries) == 1:
+                    raise DeviceError("no access yet")
+                self.id = id_
+
+            def restore(self):
+                seen.append(self.id)
+        with mock.patch.multiple(C, Camera=Cam, find=lambda: [("a", "046d:0893", "A"), ("b", "046d:085e", "B")]), \
+                mock.patch.object(C.time, "sleep"):
+            C.apply_saved()
+        self.assertEqual(seen, ["046d:085e", "046d:0893", "046d:085e"])
 
     def test_other_cameras_are_kept(self):
         with FakeCamera() as c:

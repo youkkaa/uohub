@@ -2,7 +2,8 @@
 """Logitech webcams (tested with StreamCam): picture settings through the standard Linux driver (V4L2).
 
 The camera forgets its settings when it is unplugged, so they are kept in a file and put back when the camera
-connects: "camera.py --apply" is started by udev, does its job and exits.
+connects: "camera.py --apply" is started by udev, does its job and exits. A camera seen by the window for the first
+time is remembered as it is, so there is always something to put back.
 Resolution and frame rate are not here: on Linux every program picks them for itself.
 """
 import fcntl, glob, json, os, struct, sys, time
@@ -54,8 +55,8 @@ def clean_name(name):
 
 
 class Camera:
-    def __init__(self):
-        cameras = find()
+    def __init__(self, id_=None):
+        cameras = [c for c in find() if id_ in (None, c[1])]
         if not cameras:
             raise DeviceError(translate("Device", "No Logitech camera found. Plug it in and press Refresh."))
         self.node, self.id, self.name = cameras[0]
@@ -103,9 +104,9 @@ class Camera:
             self.info["zoom"]["max"] = min(self.info["zoom"]["max"], int(best * 100))
 
     def fit(self, values):
-        """Saved values may be from a version with wider ranges."""
-        return {k: max(self.info[k]["min"], min(self.info[k]["max"], v)) if k in self.info and isinstance(v, int) else v
-                for k, v in values.items()}
+        """Saved values may be from a version with wider ranges, or from a file edited by hand: only usable ones stay."""
+        return {k: max(self.info[k]["min"], min(self.info[k]["max"], v))
+                for k, v in values.items() if k in self.info and isinstance(v, int)}
 
     def get(self, key):
         b = bytearray(struct.pack("Ii", CONTROLS[key], 0))
@@ -131,6 +132,7 @@ class Camera:
         mine = all_.get(self.id) if isinstance(all_, dict) else None
         mine = mine if isinstance(mine, dict) else {}
         modes = mine.get("modes") if isinstance(mine.get("modes"), dict) else {}
+        modes = {k: v for k, v in modes.items() if isinstance(v, dict)}
         current = mine.get("current") if isinstance(mine.get("current"), dict) else {}
         return {"mode": mine.get("mode") if mine.get("mode") in modes else "", "current": current, "modes": modes}
 
@@ -187,12 +189,28 @@ class Camera:
                 "controls": {k: {**i, "value": values[k]} for k, i in self.info.items()}}
 
     def restore(self):
-        """Put back the saved settings, for example after the camera was unplugged."""
+        """Put back the saved settings, for example after the camera was unplugged.
+
+        One value the camera refuses must not stop the others: nobody could fix that from the window.
+        """
         current = self.fit(self.load()["current"])
-        if any(self.info.get(k) and v != self.get(k) for k, v in current.items()):
-            self.write(current)
+        for key in CONTROLS:
+            if key in current and current[key] != self.get(key):
+                try:
+                    self.write({key: current[key]})
+                except DeviceError as e:
+                    print(f"{self.name}: {key} = {current[key]}: {e}", file=sys.stderr)
+
+    def sync(self):
+        """For the window: put back what is saved, or remember a camera that has nothing saved yet."""
+        data = self.load()
+        if data["current"]:
+            self.restore()
+        else:
+            self.store({**data, "current": self.values()})
 
     def set(self, **values):
+        self.restore()                                 # just plugged in again: its defaults must not replace the saved ones
         self.write(values)
         data = self.load()
         data["current"] = self.values()
@@ -225,11 +243,16 @@ class Camera:
 def apply_saved():
     """For udev: the camera has just appeared, access to it may come a moment later."""
     for attempt in range(10):
-        try:
-            with Camera() as c:
-                return c.restore()
-        except DeviceError as e:
-            error = e
+        error, cameras = "no camera", find()
+        for _, id_, _ in cameras:
+            try:
+                with Camera(id_) as c:
+                    c.restore()
+                error = "" if error == "no camera" else error
+            except DeviceError as e:
+                error = str(e)
+        if not error:
+            return
         time.sleep(0.5)
     print(error, file=sys.stderr)
 

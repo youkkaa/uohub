@@ -45,16 +45,25 @@ It has not been tried on other systems yet. If it works on yours, please tell us
 
 ## Installation
 
-Download the package and install it, both in one command:
+Open a terminal, paste this command (Ctrl+Shift+V) and press Enter. It downloads the package and installs it, so there is no need to download any files by hand:
 
 ```
-curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.1.0/uohub-0.1.0-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.1.0-1-any.pkg.tar.zst
+curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.1.1/uohub-0.1.1-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.1.1-1-any.pkg.tar.zst
 ```
 
 That is all: the package includes the rule that gives access to the devices. If they are not found right away, unplug the receiver and plug it in again.
 Open **UOhub** from the application menu.
 
 To remove the app: `sudo pacman -Rs uohub`. Settings stored in the mouse and the headset stay there.
+
+## If something is wrong
+
+| What you see | What to do |
+|---|---|
+| The mouse or the headset is not found | Unplug its receiver, plug it in again and press the refresh button at the top right. A sleeping mouse has to be moved first |
+| The camera is busy | Another program is using it: close it there, then turn the preview on again |
+| The camera picture looks wrong | On the Camera tab choose **Default** in the Mode list: it brings back the factory settings |
+| Something else | [Tell us](https://github.com/youkkaa/uohub/issues/new/choose) |
 
 ## Development
 

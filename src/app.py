@@ -143,7 +143,7 @@ class CameraDevice(Device):
 
     @Slot()
     def refresh(self):
-        self.push("restore")
+        self.push("sync")
 
     @Slot(str, int)
     def setControl(self, key, value):

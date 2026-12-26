@@ -1,7 +1,7 @@
 # The access rule is part of the package, and pacman reloads udev by itself:
 # after installation the devices work at once, without any commands.
 pkgname=uohub
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Settings for Logitech PRO X2 SUPERSTRIKE mouse, PRO X 2 LIGHTSPEED headset and Logitech webcams"
 arch=(any)
@@ -11,7 +11,7 @@ depends=(python pyside6 kirigami qqc2-desktop-style hicolor-icon-theme)
 makedepends=(qt6-tools)
 optdepends=('python-yaml: live next to Solaar' 'python-gobject: live next to Solaar')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('b007ffa11eecac2c1ef9afdfeb91c40ba03aac32cbc948458b1e1b27c42017b7')
+sha256sums=('68d93c903824251d8f2cd317f842137cb3f85beac629485e11a4cda11c3da868')
 
 build() { make -C "$pkgname-$pkgver"; }
 check() { make -C "$pkgname-$pkgver" check; }

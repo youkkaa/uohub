@@ -10,6 +10,7 @@ ColumnLayout {
     id: pane
     property bool shown: false                  // the tab is open and the window is not minimized
     property real maxHeight: 300
+    property real inset: Kirigami.Units.largeSpacing        // side margins of the controls under the picture
     readonly property var mode: view.modes.find(m => m.lines === view.lines) ?? null
 
     spacing: Kirigami.Units.smallSpacing
@@ -52,8 +53,8 @@ ColumnLayout {
     }
     RowLayout {
         Layout.fillWidth: true
-        Layout.leftMargin: Kirigami.Units.largeSpacing
-        Layout.rightMargin: Kirigami.Units.largeSpacing
+        Layout.leftMargin: pane.inset
+        Layout.rightMargin: pane.inset
         QQC2.ComboBox {
             Layout.fillWidth: true
             wheelEnabled: false
@@ -84,8 +85,8 @@ ColumnLayout {
     }
     QQC2.Label {
         Layout.fillWidth: true
-        Layout.leftMargin: Kirigami.Units.largeSpacing
-        Layout.rightMargin: Kirigami.Units.largeSpacing
+        Layout.leftMargin: pane.inset
+        Layout.rightMargin: pane.inset
         Layout.bottomMargin: Kirigami.Units.smallSpacing
         wrapMode: Text.WordWrap; opacity: 0.7; font: Kirigami.Theme.smallFont
         text: view.on ? qsTr("Receiving %1 frames per second").arg(view.measured)

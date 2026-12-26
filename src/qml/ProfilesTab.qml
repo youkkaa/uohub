@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: tab
     spacing: Kirigami.Units.largeSpacing
+    property bool wide: false
     readonly property var profiles: mouse.state.profiles ?? []
     readonly property int free: mouse.state.free ?? 0
     signal aboutToSwitch()
@@ -14,6 +15,7 @@ ColumnLayout {
     function openCreate() { nameDialog.slot = 0; nameField.text = ""; nameDialog.open() }
     function pair(p, i) { const a = p.clicks[0][i], b = p.clicks[1][i]; return a === b ? a : a + "/" + b }
 
+    Kirigami.Heading { visible: tab.wide; text: qsTr("Profiles"); level: 2; Layout.topMargin: Kirigami.Units.largeSpacing }
     QQC2.Label {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap; opacity: 0.8
@@ -26,6 +28,7 @@ ColumnLayout {
             id: card
             required property var modelData
             Layout.fillWidth: true
+            Layout.fillHeight: tab.wide         // both columns end at the same line
             highlighted: modelData.active
             contentItem: RowLayout {
                 spacing: Kirigami.Units.largeSpacing
@@ -68,7 +71,28 @@ ColumnLayout {
         }
     }
 
+    // a big window has room for the whole memory of the mouse
+    Repeater {
+        model: tab.wide ? tab.free : 0
+        Kirigami.AbstractCard {
+            id: empty
+            required property int index
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentItem: RowLayout {
+                spacing: Kirigami.Units.largeSpacing
+                QQC2.Label { text: qsTr("Empty slot"); opacity: 0.5; Layout.fillWidth: true; Layout.minimumHeight: Kirigami.Units.gridUnit * 1.8; verticalAlignment: Text.AlignVCenter }
+                QQC2.Button {
+                    visible: empty.index === 0
+                    text: qsTr("Create profile"); icon.name: "list-add"
+                    onClicked: tab.openCreate()
+                }
+            }
+        }
+    }
+
     RowLayout {
+        visible: !tab.wide
         Layout.fillWidth: true
         QQC2.Label { text: qsTr("%1 of 5 used").arg(tab.profiles.length); opacity: 0.7; Layout.fillWidth: true }
         QQC2.Button {

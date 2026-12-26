@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 ColumnLayout {
     id: tab
     spacing: Kirigami.Units.largeSpacing
+    property bool wide: false                   // presets on the right of the sliders, not below
     property var gains: [0, 0, 0, 0, 0]
     readonly property var freqs: headset.state.freqs ?? [80, 240, 750, 2200, 6600]
     readonly property bool dragging: [...Array(bands.count).keys()].some(i => bands.itemAt(i)?.pressed ?? false)
@@ -35,6 +36,11 @@ ColumnLayout {
                     onClicked: tab.setGains(tab.gains.map(() => 0))
                 }
             }
+            GridLayout {
+            Layout.fillWidth: true
+            columns: tab.wide ? 2 : 1
+            columnSpacing: Kirigami.Units.gridUnit * 2
+            rowSpacing: Kirigami.Units.largeSpacing
             RowLayout {
                 Layout.fillWidth: true
                 Repeater {
@@ -56,7 +62,7 @@ ColumnLayout {
                             id: slider
                             orientation: Qt.Vertical
                             Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredHeight: Kirigami.Units.gridUnit * 12
+                            Layout.preferredHeight: Kirigami.Units.gridUnit * (tab.wide ? 18 : 12)
                             from: headset.state.min ?? -12; to: headset.state.max ?? 12
                             stepSize: 1; snapMode: QQC2.Slider.SnapAlways
                             value: band.gain
@@ -76,10 +82,16 @@ ColumnLayout {
                     }
                 }
             }
+            ColumnLayout {
+            Layout.fillWidth: !tab.wide
+            Layout.preferredWidth: tab.wide ? Kirigami.Units.gridUnit * 16 : -1
+            Layout.alignment: Qt.AlignTop
+            spacing: Kirigami.Units.largeSpacing
             QQC2.Label { text: qsTr("Presets"); opacity: 0.7 }
             GridLayout {
                 Layout.fillWidth: true
-                columns: 3
+                columns: tab.wide ? 1 : 3
+                rowSpacing: tab.wide ? Kirigami.Units.largeSpacing : Kirigami.Units.smallSpacing
                 Repeater {
                     model: [
                         { name: qsTr("Flat"), g: [0, 0, 0, 0, 0] },
@@ -93,10 +105,13 @@ ColumnLayout {
                         text: modelData.name
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
+                        Layout.preferredHeight: tab.wide ? Kirigami.Units.gridUnit * 3.3 : implicitHeight
                         down: tab.same(tab.gains, modelData.g) ? true : undefined
                         onClicked: tab.setGains([...modelData.g])
                     }
                 }
+            }
+            }
             }
         }
     }

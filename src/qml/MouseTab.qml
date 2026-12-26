@@ -8,6 +8,7 @@ ColumnLayout {
     id: tab
     spacing: Kirigami.Units.largeSpacing
 
+    property bool wide: false                   // the profiles are shown next to it
     property int dpi: 0
     // [actuation L, R, rapid trigger L, R, haptics L, R]
     property var clicks: [1, 1, 1, 1, 0, 0]
@@ -51,7 +52,7 @@ ColumnLayout {
 
     QQC2.Label {
         readonly property var current: (mouse.state.profiles ?? []).find(p => p.active)
-        visible: current !== undefined
+        visible: current !== undefined && !tab.wide
         Layout.fillWidth: true
         elide: Text.ElideRight; textFormat: Text.PlainText; opacity: 0.8
         text: qsTr("Active profile: %1").arg(current?.name ?? "")

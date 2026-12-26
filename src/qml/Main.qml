@@ -13,11 +13,24 @@ Kirigami.ApplicationWindow {
     minimumHeight: Kirigami.Units.gridUnit * 20
 
     property alias tab: tabs.currentIndex
+    // A big window: the mouse next to its profiles, the preview next to the camera settings
+    readonly property bool wide: width >= Kirigami.Units.gridUnit * 50
+    onWideChanged: if (wide && tab === 1) tab = 0
     readonly property var device: tab === 3 ? camera : tab === 2 ? headset : mouse
 
     onClosing: { mouseTab.flush(); headsetTab.flush() }
 
     pageStack.initialPage: Kirigami.ScrollablePage {
+        id: page
+        readonly property bool preview: root.tab === 3 && camera.ready
+        readonly property bool beside: root.wide && preview
+        readonly property real settingsWidth: Math.max(Kirigami.Units.gridUnit * 24, Math.min(Kirigami.Units.gridUnit * 36, width * 0.4))
+        // lines and sliders longer than this are hard to use, so the rest of the window is left for margins
+        readonly property real margin: Math.max(Kirigami.Units.gridUnit, (width - Kirigami.Units.gridUnit * (root.wide ? 72 : 40)) / 2)
+        leftPadding: beside ? width - settingsWidth : margin
+        rightPadding: beside ? Kirigami.Units.gridUnit : margin
+        topPadding: root.wide && !beside ? Math.max(Kirigami.Units.gridUnit, (height - Kirigami.Units.gridUnit * 34) * 0.35) : Kirigami.Units.gridUnit
+
         title: root.tab === 3 ? (camera.state.name ?? qsTr("Camera")) : root.tab === 2 ? "PRO X 2 LIGHTSPEED" : "X2 SUPERSTRIKE"
         actions: [
             Kirigami.Action {
@@ -38,18 +51,40 @@ Kirigami.ApplicationWindow {
             QQC2.TabBar {
                 id: tabs
                 Layout.fillWidth: true
-                QQC2.TabButton { width: tabs.width / 4; text: qsTr("Mouse"); icon.name: "input-mouse" }
-                QQC2.TabButton { width: tabs.width / 4; text: qsTr("Profiles"); icon.name: "user-identity" }
-                QQC2.TabButton { width: tabs.width / 4; text: qsTr("Headset"); icon.name: "audio-headphones" }
-                QQC2.TabButton { width: tabs.width / 4; text: qsTr("Camera"); icon.name: "camera-web" }
+                Layout.maximumWidth: Kirigami.Units.gridUnit * (root.wide ? 48 : 40)
+                Layout.alignment: Qt.AlignHCenter
+                readonly property real one: width / (root.wide ? 3 : 4)
+                QQC2.TabButton { width: tabs.one; text: qsTr("Mouse"); icon.name: "input-mouse" }
+                QQC2.TabButton { width: root.wide ? 0 : tabs.one; visible: !root.wide; text: qsTr("Profiles"); icon.name: "user-identity" }
+                QQC2.TabButton { width: tabs.one; text: qsTr("Headset"); icon.name: "audio-headphones" }
+                QQC2.TabButton { width: tabs.one; text: qsTr("Camera"); icon.name: "camera-web" }
             }
-            PreviewPane {
-                id: previewPane
+            Item {
+                id: above
                 Layout.fillWidth: true
-                visible: root.tab === 3 && camera.ready
-                shown: root.tab === 3 && root.visible && root.visibility !== Window.Minimized
-                maxHeight: root.height * 0.42
+                visible: page.preview && !root.wide
+                implicitHeight: previewPane.implicitHeight
             }
+        }
+        // the same preview is above the settings in a narrow window and to the left of them in a wide one
+        Item {
+            id: aside
+            parent: page
+            z: 1
+            x: Kirigami.Units.gridUnit
+            y: page.header.y + page.header.height + Kirigami.Units.gridUnit
+            width: page.leftPadding - Kirigami.Units.gridUnit * 2
+            height: page.height - y - Kirigami.Units.gridUnit
+            visible: page.beside
+        }
+        PreviewPane {
+            id: previewPane
+            parent: root.wide ? aside : above
+            width: parent.width
+            visible: page.preview
+            inset: root.wide ? 0 : Kirigami.Units.largeSpacing
+            shown: root.tab === 3 && root.visible && root.visibility !== Window.Minimized
+            maxHeight: root.wide ? aside.height - Kirigami.Units.gridUnit * 5 : root.height * 0.42
         }
 
         ColumnLayout {
@@ -87,12 +122,23 @@ Kirigami.ApplicationWindow {
                 }
             }
 
-            MouseTab { id: mouseTab; visible: root.tab === 0; enabled: mouse.ready; Layout.fillWidth: true }
-            ProfilesTab {
-                visible: root.tab === 1; enabled: mouse.ready && !mouse.busy; Layout.fillWidth: true
-                onAboutToSwitch: mouseTab.flush()
+            RowLayout {
+                visible: root.tab < 2
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.gridUnit
+                MouseTab {
+                    id: mouseTab
+                    visible: root.wide || root.tab === 0; enabled: mouse.ready; wide: root.wide
+                    Layout.fillWidth: true; Layout.preferredWidth: 4; Layout.alignment: Qt.AlignTop
+                }
+                ProfilesTab {
+                    // next to the sliders it would blink at every change; actions are queued anyway
+                    visible: root.wide || root.tab === 1; enabled: mouse.ready && (root.wide || !mouse.busy); wide: root.wide
+                    Layout.fillWidth: true; Layout.preferredWidth: 3; Layout.fillHeight: root.wide; Layout.alignment: Qt.AlignTop
+                    onAboutToSwitch: mouseTab.flush()
+                }
             }
-            HeadsetTab { id: headsetTab; visible: root.tab === 2; enabled: headset.ready; Layout.fillWidth: true }
+            HeadsetTab { id: headsetTab; visible: root.tab === 2; enabled: headset.ready; wide: root.wide; Layout.fillWidth: true }
             CameraTab { visible: root.tab === 3 && camera.ready; size: previewPane.mode; Layout.fillWidth: true }
 
             RowLayout {

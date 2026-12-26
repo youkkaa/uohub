@@ -1,0 +1,4 @@
+*.qm
+__pycache__/
+*.pkg.tar.zst
+packaging/arch/*.tar.gz

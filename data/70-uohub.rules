@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Lets the person sitting at the computer open these devices without a password.
+# The number must be below 73, otherwise the uaccess tag is ignored.
+ACTION=="remove", GOTO="uohub_end"
+# Logitech webcams forget their settings when unplugged: put them back, see uohub-camera.service
+SUBSYSTEM=="video4linux", ATTR{index}=="0", ATTRS{idVendor}=="046d", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="uohub-camera.service"
+SUBSYSTEM!="hidraw", GOTO="uohub_end"
+# PRO X2 SUPERSTRIKE: receiver and cable
+ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c54d", TAG+="uaccess"
+ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c0a8", TAG+="uaccess"
+# PRO X 2 LIGHTSPEED receiver
+ATTRS{idVendor}=="046d", ATTRS{idProduct}=="0af7", TAG+="uaccess"
+LABEL="uohub_end"

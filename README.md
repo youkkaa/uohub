@@ -1,0 +1,79 @@
+# UOhub
+
+A small Linux app for Logitech devices, no G HUB needed:
+
+- **PRO X2 SUPERSTRIKE** mouse: DPI, actuation point, rapid trigger and click haptics (for both buttons or for each one), up to 5 profiles in the mouse memory.
+- **PRO X 2 LIGHTSPEED** headset: 5-band equalizer stored in the headset.
+- **Webcams** (tested with StreamCam): live preview with a choice of resolution and frame rate, zoom and position, focus, exposure, color, anti-flicker and your own modes.
+
+Mouse and headset settings are written to the devices themselves, so they work in every program and after a reboot.
+A webcam forgets its settings when unplugged, so the installed app puts them back when the camera connects. Nothing stays running in the background.
+Resolution and frame rate apply to the preview only: on Linux every program picks its own.
+The interface is in English and Russian.
+
+> Unofficial project, not affiliated with Logitech. It writes to the memory of your devices: every write is read back and compared, and undone if it did not succeed, but you use it at your own risk.
+
+<p>
+  <img src="docs/mouse.png" width="32%" alt="Mouse tab">
+  <img src="docs/headset.png" width="32%" alt="Headset tab">
+  <img src="docs/camera.png" width="32%" alt="Camera tab">
+</p>
+
+## Supported devices
+
+| Device | Status | What works |
+|---|---|---|
+| PRO X2 SUPERSTRIKE mouse | ✅ Tested over the receiver | DPI, buttons, profiles |
+| PRO X 2 LIGHTSPEED headset | ✅ Tested over the receiver | Equalizer |
+| StreamCam | ✅ Tested | Preview, picture settings, modes |
+| PRO X2 SUPERSTRIKE on the cable | 🟡 Should work, not tested | Same as over the receiver |
+| Other Logitech webcams | 🟡 Should work, not tested | Whatever the camera offers to the standard Linux driver |
+| Other mice and headsets, keyboards, microphones, lights, wheels | ❌ Not supported | |
+
+The app does not write to mice and headsets it does not know. For many other Logitech mice and keyboards try [Solaar](https://github.com/pwr-Solaar/Solaar),
+for headsets [HeadsetControl](https://github.com/Sapd/HeadsetControl).
+
+**Your device is not here, or is marked 🟡?** [Tell us about it](https://github.com/youkkaa/uohub/issues/new/choose).
+A new device can be added only with the help of someone who owns it and is ready to test.
+
+## Supported systems
+
+| System | Status |
+|---|---|
+| CachyOS with KDE Plasma 6 (Wayland) | ✅ Tested |
+
+It has not been tried on other systems yet. If it works on yours, please tell us.
+
+## Installation
+
+Download the package and install it, both in one command:
+
+```
+curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.1.0/uohub-0.1.0-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.1.0-1-any.pkg.tar.zst
+```
+
+That is all: the package includes the rule that gives access to the devices. If they are not found right away, unplug the receiver and plug it in again.
+Open **UOhub** from the application menu.
+
+To remove the app: `sudo pacman -Rs uohub`. Settings stored in the mouse and the headset stay there.
+
+## Development
+
+    make run            # start from the source folder: needs Python 3, PySide6, Kirigami, qqc2-desktop-style
+    make check          # tests, no devices needed
+    make translations   # collect new texts into i18n/*.ts
+
+Without the package the app shows an **Allow access** button on the first start: it asks for your password once and installs the udev rule.
+
+A new language is a copy of `i18n/uohub_ru.ts` with another language code.
+
+## License
+
+Copyright © 2026 youkkaa
+
+[GPL-3.0-or-later](LICENSE): use, study, change and share the app freely; if you distribute a changed version, share its source code under the same license. There is no warranty.
+
+## Thanks
+
+The protocol details were checked against [Solaar](https://github.com/pwr-Solaar/Solaar),
+[HeadsetControl](https://github.com/Sapd/HeadsetControl) and linux-superstrike (MIT).

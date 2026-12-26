@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
+
+ColumnLayout {
+    id: tab
+    spacing: Kirigami.Units.largeSpacing
+    property var gains: [0, 0, 0, 0, 0]
+    readonly property var freqs: headset.state.freqs ?? [80, 240, 750, 2200, 6600]
+    readonly property bool dragging: [...Array(bands.count).keys()].some(i => bands.itemAt(i)?.pressed ?? false)
+
+    function setGains(g) { gains = g; timer.restart() }
+    function flush() { if (timer.running) { timer.stop(); headset.setGains(gains) } }
+    function same(a, b) { return a.length === b.length && a.every((x, i) => x === b[i]) }
+
+    Connections {
+        target: headset
+        function onChanged() {
+            if (headset.ready && !headset.busy && !tab.dragging && !timer.running) tab.gains = [...headset.state.gains]
+        }
+    }
+    Timer { id: timer; interval: 250; onTriggered: tab.dragging ? restart() : headset.setGains(tab.gains) }
+
+    Kirigami.AbstractCard {
+        Layout.fillWidth: true
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.largeSpacing
+            RowLayout {
+                Kirigami.Heading { text: qsTr("Equalizer"); level: 2; Layout.fillWidth: true }
+                QQC2.Button {
+                    text: qsTr("Reset"); icon.name: "edit-undo"
+                    enabled: tab.gains.some(g => g !== 0)
+                    onClicked: tab.setGains(tab.gains.map(() => 0))
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Repeater {
+                    id: bands
+                    model: tab.freqs.length
+                    ColumnLayout {
+                        id: band
+                        required property int index
+                        readonly property alias pressed: slider.pressed
+                        readonly property int gain: tab.gains[index] ?? 0
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        QQC2.Label {
+                            text: (band.gain > 0 ? "+" : band.gain < 0 ? "−" : "") + Math.abs(band.gain)
+                            font.bold: true; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+                            color: band.gain === 0 ? Kirigami.Theme.textColor : Kirigami.Theme.highlightColor
+                        }
+                        SafeSlider {
+                            id: slider
+                            orientation: Qt.Vertical
+                            Layout.alignment: Qt.AlignHCenter
+                            Layout.preferredHeight: Kirigami.Units.gridUnit * 12
+                            from: headset.state.min ?? -12; to: headset.state.max ?? 12
+                            stepSize: 1; snapMode: QQC2.Slider.SnapAlways
+                            value: band.gain
+                            Accessible.name: qsTr("%1 Hz").arg(tab.freqs[band.index])
+                            onMoved: {
+                                const g = [...tab.gains]
+                                g[band.index] = Math.round(value)
+                                tab.setGains(g)
+                                value = Qt.binding(() => band.gain)
+                            }
+                        }
+                        QQC2.Label {
+                            readonly property int f: tab.freqs[band.index]
+                            text: f >= 1000 ? qsTr("%1 kHz").arg((f / 1000).toLocaleString(Qt.locale(), "f", 1)) : qsTr("%1 Hz").arg(f)
+                            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; opacity: 0.8
+                        }
+                    }
+                }
+            }
+            QQC2.Label { text: qsTr("Presets"); opacity: 0.7 }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 3
+                Repeater {
+                    model: [
+                        { name: qsTr("Flat"), g: [0, 0, 0, 0, 0] },
+                        { name: qsTr("More bass"), g: [4, 2, 0, 0, 0] },
+                        { name: qsTr("Voice"), g: [-1, 2, 1, 3, 3] },
+                        { name: qsTr("Shooter"), g: [-1, -1, 4, 3, 2] },
+                        { name: "MOBA", g: [0, 1, 1, 2, 4] }
+                    ]
+                    QQC2.Button {
+                        required property var modelData
+                        text: modelData.name
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        down: tab.same(tab.gains, modelData.g) ? true : undefined
+                        onClicked: tab.setGains([...modelData.g])
+                    }
+                }
+            }
+        }
+    }
+    QQC2.Label {
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+        text: qsTr("The equalizer runs inside the headset, so it works in every program.")
+    }
+}

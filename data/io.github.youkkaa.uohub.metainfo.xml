@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.youkkaa.uohub</id>
+  <name>UOhub</name>
+  <summary>Settings for some Logitech mice, headsets and webcams</summary>
+  <summary xml:lang="ru">Настройка некоторых мышей, наушников и камер Logitech</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.youkkaa"><name>youkkaa</name></developer>
+  <description>
+    <p>Settings for the PRO X2 SUPERSTRIKE mouse, the PRO X 2 LIGHTSPEED headset and Logitech webcams. Unofficial project, not affiliated with Logitech.</p>
+    <p xml:lang="ru">Настройка мыши PRO X2 SUPERSTRIKE, наушников PRO X 2 LIGHTSPEED и веб-камер Logitech. Неофициальный проект, не связан с Logitech.</p>
+    <ul>
+      <li>DPI, button settings and profiles in the mouse memory</li>
+      <li xml:lang="ru">DPI, настройки кнопок и профили в памяти мыши</li>
+      <li>Equalizer stored in the headset</li>
+      <li xml:lang="ru">Эквалайзер в памяти наушников</li>
+      <li>Webcam preview, picture settings and modes</li>
+      <li xml:lang="ru">Предпросмотр, настройки картинки и режимы камеры</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">uohub.desktop</launchable>
+  <url type="homepage">https://github.com/youkkaa/uohub</url>
+  <url type="bugtracker">https://github.com/youkkaa/uohub/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

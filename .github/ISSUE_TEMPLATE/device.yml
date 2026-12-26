@@ -1,0 +1,43 @@
+name: Device request or report
+description: Ask for a new Logitech device, or tell how an untested one works
+title: "[Device] "
+labels: [device]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Device name
+      placeholder: For example, G915 TKL
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options: [Mouse, Keyboard, Headset, Webcam, Microphone, Something else]
+    validations:
+      required: true
+  - type: dropdown
+    id: state
+    attributes:
+      label: What happens in the app now?
+      options: [It is not supported, Everything works, Something does not work]
+    validations:
+      required: true
+  - type: input
+    id: usb
+    attributes:
+      label: USB ID, if you know it
+      description: The line with "Logitech" in the output of "lsusb". Eight characters like 046d:0893 are enough, please leave out serial numbers.
+  - type: textarea
+    id: wanted
+    attributes:
+      label: Which settings do you need, or what goes wrong?
+    validations:
+      required: true
+  - type: checkboxes
+    id: test
+    attributes:
+      label: Testing
+      options:
+        - label: I own this device and can try test versions

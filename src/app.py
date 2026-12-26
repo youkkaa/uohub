@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Settings window for the PRO X2 SUPERSTRIKE mouse, the PRO X 2 LIGHTSPEED headset and Logitech webcams."""
+import os, sys, traceback
+from concurrent.futures import ThreadPoolExecutor
+os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
+# Draw in the main thread: the preview is painted by Python, and a separate drawing thread could deadlock with it
+os.environ["QSG_RENDER_LOOP"] = "basic"
+from PySide6.QtCore import Property, QLocale, QObject, QTranslator, QUrl, Signal, Slot
+from PySide6.QtGui import QIcon
+from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
+from PySide6.QtWidgets import QApplication
+import access as access_rule
+import solaar_sync
+from camera import Camera
+from headset import Headset
+from hid import AccessDenied, DeviceError
+from i18n import translate
+from mouse import Mouse, snap_dpi
+from preview import CameraView
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class Device(QObject):
+    """Background queue of device actions. They run one at a time, and the state is read after each."""
+    changed = Signal()
+    _done = Signal(object, str, bool, bool)
+    DRIVER = None
+    MERGE = ()                                  # for these actions only the latest value matters
+
+    def __init__(self):
+        super().__init__()
+        self.pool = ThreadPoolExecutor(1)
+        self._state, self._error = {}, ""
+        self._busy = self._solaar = self._denied = False
+        self.queue = []
+        self._done.connect(self._finish)
+
+    state = Property("QVariantMap", lambda s: s._state, notify=changed)
+    ready = Property(bool, lambda s: bool(s._state), notify=changed)
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    error = Property(str, lambda s: s._error, notify=changed)
+    solaar = Property(bool, lambda s: s._solaar, notify=changed)
+    denied = Property(bool, lambda s: s._denied, notify=changed)
+
+    def push(self, op, **args):
+        if op in self.MERGE and self.queue and self.queue[-1][0] == op:
+            self.queue[-1][1].update(args)
+        else:
+            self.queue.append((op, args))
+        if not self._busy:
+            self._next()
+
+    def _next(self):
+        self._busy = True
+        self.changed.emit()
+        self.pool.submit(self._work, *self.queue.pop(0))
+
+    def _work(self, op, args):
+        state, error, solaar, denied = None, "", False, False
+        try:
+            with self.DRIVER() as device:
+                if op:
+                    try:
+                        getattr(device, op)(**args)
+                    except DeviceError as e:
+                        error = str(e)
+                state = device.state()
+        except DeviceError as e:
+            error, denied = error or str(e), isinstance(e, AccessDenied)
+        except Exception as e:
+            traceback.print_exc()
+            error = translate("Device", "Unexpected error: {text}").format(text=e)
+        try:
+            solaar = solaar_sync.conflict()
+        except Exception:
+            traceback.print_exc()
+        self._done.emit(state, error, solaar, denied)
+
+    @Slot(object, str, bool, bool)
+    def _finish(self, state, error, solaar, denied):
+        self._error, self._solaar, self._denied, self._busy = error, solaar, denied, False
+        if state:
+            self._state = state
+        if error:
+            self.queue.clear()
+        if self.queue:
+            self._next()
+        else:
+            self.changed.emit()
+
+    @Slot()
+    def refresh(self):
+        if not self._busy:
+            self.push("")
+
+
+class MouseDevice(Device):
+    DRIVER, MERGE = Mouse, ("apply",)
+
+    @Slot(int, result=int)
+    def snap(self, v):
+        return snap_dpi(v)
+
+    @Slot(int)
+    def setDpi(self, v):
+        self.push("apply", dpi=snap_dpi(v))
+
+    @Slot("QVariantList")
+    def setClicks(self, v):
+        """[actuation L, R, rapid trigger L, R, haptics L, R]"""
+        v = [int(x) for x in v]
+        self.push("apply", clicks=[[v[0], v[2], v[4]], [v[1], v[3], v[5]]])
+
+    @Slot(int)
+    def select(self, slot):
+        self.push("select", slot=slot)
+
+    @Slot(str)
+    def create(self, name):
+        self.push("create", name=name)
+
+    @Slot(int, str)
+    def rename(self, slot, name):
+        self.push("rename", slot=slot, name=name)
+
+    @Slot(int)
+    def remove(self, slot):
+        self.push("delete", slot=slot)
+
+
+class HeadsetDevice(Device):
+    DRIVER, MERGE = Headset, ("set_gains",)
+
+    @Slot("QVariantList")
+    def setGains(self, v):
+        self.push("set_gains", gains=[int(x) for x in v])
+
+
+class CameraDevice(Device):
+    DRIVER, MERGE = Camera, ("set",)
+
+    @Slot()
+    def refresh(self):
+        self.push("restore")
+
+    @Slot(str, int)
+    def setControl(self, key, value):
+        self.push("set", **{key: value})
+
+    @Slot(str)
+    def select(self, name):
+        self.push("select", name=name)
+
+    @Slot(str)
+    def create(self, name):
+        self.push("create", name=name)
+
+    @Slot(str)
+    def remove(self, name):
+        self.push("delete", name=name)
+
+
+class Access(QObject):
+    """The "Allow access" button: installs the udev rule in the background."""
+    changed = Signal()
+    granted = Signal()
+    _done = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self.pool = ThreadPoolExecutor(1)
+        self._busy, self._error = False, ""
+        self._done.connect(self._finish)
+
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    error = Property(str, lambda s: s._error, notify=changed)
+
+    @Slot()
+    def allow(self):
+        if not self._busy:
+            self._busy, self._error = True, ""
+            self.changed.emit()
+            self.pool.submit(self._work)
+
+    def _work(self):
+        error = ""
+        try:
+            access_rule.allow()
+        except DeviceError as e:
+            error = str(e)
+        except Exception as e:
+            traceback.print_exc()
+            error = translate("Device", "Unexpected error: {text}").format(text=e)
+        self._done.emit(error)
+
+    @Slot(str)
+    def _finish(self, error):
+        self._busy, self._error = False, error
+        self.changed.emit()
+        if not error:
+            self.granted.emit()
+
+
+def install_translation(app):
+    """The language of the system; English when there is no translation."""
+    translator = QTranslator(app)
+    for folder in (os.path.join(HERE, "i18n"), os.path.join(HERE, "..", "i18n")):
+        if translator.load(QLocale(), "uohub", "_", folder):
+            app.installTranslator(translator)
+            return
+
+
+def load(engine, mouse, headset, camera, access):
+    qmlRegisterType(CameraView, "UOhub", 1, 0, "CameraView")
+    access.granted.connect(mouse.refresh)
+    access.granted.connect(headset.refresh)
+    engine.rootContext().setContextProperty("access", access)
+    engine.rootContext().setContextProperty("camera", camera)
+    engine.rootContext().setContextProperty("mouse", mouse)
+    engine.rootContext().setContextProperty("headset", headset)
+    engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
+
+
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    app.setApplicationName("uohub")
+    install_translation(app)
+    app.setApplicationDisplayName(translate("App", "UOhub"))
+    app.setDesktopFileName("uohub")
+    app.setWindowIcon(QIcon.fromTheme("uohub", QIcon.fromTheme("input-mouse")))
+    mouse, headset, camera, access = MouseDevice(), HeadsetDevice(), CameraDevice(), Access()
+    engine = QQmlApplicationEngine()
+    load(engine, mouse, headset, camera, access)
+    if not engine.rootObjects():
+        sys.exit(1)
+    mouse.refresh()
+    headset.refresh()
+    camera.refresh()
+    code = app.exec()
+    for d in (mouse, headset, camera):
+        d.pool.shutdown(wait=True)              # let a running write finish when the window closes
+    del engine
+    sys.exit(code)

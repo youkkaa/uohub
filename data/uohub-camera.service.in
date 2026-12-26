@@ -1,0 +1,6 @@
+[Unit]
+Description=Put back the settings of a Logitech webcam
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B @SHARE@/camera.py --apply

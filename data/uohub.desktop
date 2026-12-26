@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=UOhub
+GenericName=Logitech mouse, headset and webcam settings
+GenericName[ru]=Настройка мыши, наушников и камеры Logitech
+Comment=DPI, buttons and profiles of X2 SUPERSTRIKE, equalizer of PRO X 2 LIGHTSPEED, webcam picture
+Comment[ru]=DPI, кнопки и профили X2 SUPERSTRIKE, эквалайзер PRO X 2 LIGHTSPEED, картинка веб-камеры
+Exec=uohub
+Icon=uohub
+Categories=Settings;HardwareSettings;
+Keywords=dpi;mouse;logitech;superstrike;rapid trigger;profile;headset;equalizer;webcam;streamcam;
+Keywords[ru]=dpi;мышь;чувствительность;logitech;superstrike;rapid;профиль;наушники;эквалайзер;камера;
+StartupWMClass=uohub

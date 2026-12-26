@@ -76,6 +76,10 @@ Without the package the app shows an **Allow access** button on the first start:
 
 A new language is a copy of `i18n/uohub_ru.ts` with another language code.
 
+## Support
+
+UOhub is free and stays free. If it helped you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/youkkaa). A report, an idea or a star helps too.
+
 ## License
 
 Copyright © 2026 youkkaa

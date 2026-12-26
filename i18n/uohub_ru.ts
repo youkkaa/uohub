@@ -419,6 +419,26 @@
             <translation>Обновить</translation>
         </message>
         <message>
+            <source>Menu</source>
+            <translation>Меню</translation>
+        </message>
+        <message>
+            <source>Report or idea…</source>
+            <translation>Отчёт или идея…</translation>
+        </message>
+        <message>
+            <source>Project page</source>
+            <translation>Страница проекта</translation>
+        </message>
+        <message>
+            <source>Support the author</source>
+            <translation>Поддержать автора</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Версия %1</translation>
+        </message>
+        <message>
             <source>Mouse</source>
             <translation>Мышь</translation>
         </message>
@@ -662,6 +682,77 @@
         <message>
             <source>“%1” will be removed from the mouse with its settings.</source>
             <translation>«%1» пропадёт из мыши вместе с настройками.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ReportDialog</name>
+        <message>
+            <source>Report or idea</source>
+            <translation>Отчёт или идея</translation>
+        </message>
+        <message>
+            <source>Copy and open GitHub</source>
+            <translation>Скопировать и открыть GitHub</translation>
+        </message>
+        <message>
+            <source>The report is copied. Paste it into the Report field on the page.</source>
+            <translation>Отчёт скопирован. Вставь его в поле Report на открывшейся странице.</translation>
+        </message>
+        <message>
+            <source>Save to a file</source>
+            <translation>Сохранить в файл</translation>
+        </message>
+        <message>
+            <source>Saved: %1. You can send this file to the author.</source>
+            <translation>Сохранено: %1. Этот файл можно отправить автору.</translation>
+        </message>
+        <message>
+            <source>Could not save the file.</source>
+            <translation>Не удалось сохранить файл.</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+        <message>
+            <source>Reports help to add new devices and fix mistakes. Nothing is sent by itself: read the text below, then decide.</source>
+            <translation>Отчёты помогают добавлять новые устройства и исправлять ошибки. Сам по себе он никуда не отправляется: прочитай текст ниже и реши.</translation>
+        </message>
+        <message>
+            <source>What is it about?</source>
+            <translation>О чём?</translation>
+        </message>
+        <message>
+            <source>My Logitech device is not supported</source>
+            <translation>Моё устройство Logitech не поддерживается</translation>
+        </message>
+        <message>
+            <source>Something works wrong</source>
+            <translation>Что-то работает неправильно</translation>
+        </message>
+        <message>
+            <source>Idea or impression</source>
+            <translation>Идея или впечатление</translation>
+        </message>
+        <message>
+            <source>Reading the devices…</source>
+            <translation>Читаю устройства…</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Отчёт</translation>
+        </message>
+        <message>
+            <source>Linux does not let programs talk to: %1. With your password UOhub will read the list of its functions once. Nothing in the device or the system is changed.</source>
+            <translation>Linux не даёт программам обращаться к: %1. С твоим паролем UOhub один раз прочитает список функций. В устройстве и системе ничего не изменится.</translation>
+        </message>
+        <message>
+            <source>Read with the password</source>
+            <translation>Прочитать с паролем</translation>
+        </message>
+        <message>
+            <source>There are no serial numbers or passwords in it. If a wireless device is asleep, move it and open this window again.</source>
+            <translation>В отчёте нет серийных номеров и паролей. Если беспроводное устройство спит, подвигай его и открой это окно снова.</translation>
         </message>
     </context>
 </TS>

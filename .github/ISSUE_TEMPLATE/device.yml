@@ -24,11 +24,6 @@ body:
       options: [It is not supported, Everything works, Something does not work]
     validations:
       required: true
-  - type: input
-    id: usb
-    attributes:
-      label: USB ID, if you know it
-      description: The line with "Logitech" in the output of "lsusb". Eight characters like 046d:0893 are enough, please leave out serial numbers.
   - type: textarea
     id: wanted
     attributes:
@@ -41,3 +36,9 @@ body:
       label: Testing
       options:
         - label: I own this device and can try test versions
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: In UOhub open the menu at the top right, choose "Report or idea…", press "Copy and open GitHub" and paste the text here. It has no serial numbers.
+      render: text

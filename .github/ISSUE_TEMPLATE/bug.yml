@@ -19,3 +19,9 @@ body:
       label: Device
     validations:
       required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: In UOhub open the menu at the top right, choose "Report or idea…", press "Copy and open GitHub" and paste the text here. It has no serial numbers.
+      render: text

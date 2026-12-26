@@ -34,6 +34,7 @@ for headsets [HeadsetControl](https://github.com/Sapd/HeadsetControl).
 
 **Your device is not here, or is marked 🟡?** [Tell us about it](https://github.com/youkkaa/uohub/issues/new/choose).
 A new device can be added only with the help of someone who owns it and is ready to test.
+Install UOhub, open the menu at the top right and choose **Report or idea…**: it shows a text about your Logitech devices that makes adding them possible. The app only reads the devices for it and sends nothing by itself. There are no serial numbers in the report.
 
 ## Supported systems
 
@@ -48,7 +49,7 @@ It has not been tried on other systems yet. If it works on yours, please tell us
 Open a terminal, paste this command (Ctrl+Shift+V) and press Enter. It downloads the package and installs it, so there is no need to download any files by hand:
 
 ```
-curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.1.1/uohub-0.1.1-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.1.1-1-any.pkg.tar.zst
+curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.2.0/uohub-0.2.0-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.2.0-1-any.pkg.tar.zst
 ```
 
 That is all: the package includes the rule that gives access to the devices. If they are not found right away, unplug the receiver and plug it in again.
@@ -63,7 +64,7 @@ To remove the app: `sudo pacman -Rs uohub`. Settings stored in the mouse and the
 | The mouse or the headset is not found | Unplug its receiver, plug it in again and press the refresh button at the top right. A sleeping mouse has to be moved first |
 | The camera is busy | Another program is using it: close it there, then turn the preview on again |
 | The camera picture looks wrong | On the Camera tab choose **Default** in the Mode list: it brings back the factory settings |
-| Something else | [Tell us](https://github.com/youkkaa/uohub/issues/new/choose) |
+| Something else | Menu at the top right, **Report or idea…**, or [tell us](https://github.com/youkkaa/uohub/issues/new/choose) |
 
 ## Development
 

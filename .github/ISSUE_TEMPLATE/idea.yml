@@ -1,0 +1,16 @@
+name: Idea or impression
+description: What is good, what is missing, what could be easier
+title: "[Idea] "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Tell us in your own words, in any language
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report (optional)
+      description: In UOhub open the menu at the top right, choose "Report or idea…", press "Copy and open GitHub" and paste the text here. It has no serial numbers.
+      render: text

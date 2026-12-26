@@ -18,6 +18,7 @@ Kirigami.ApplicationWindow {
     onWideChanged: if (wide && tab === 1) tab = 0
     readonly property var device: tab === 3 ? camera : tab === 2 ? headset : mouse
 
+    ReportDialog { id: reportDialog }
     onClosing: { mouseTab.flush(); headsetTab.flush() }
 
     pageStack.initialPage: Kirigami.ScrollablePage {
@@ -44,6 +45,14 @@ Kirigami.ApplicationWindow {
                 displayHint: Kirigami.DisplayHint.IconOnly
                 enabled: !root.device.busy
                 onTriggered: root.device.refresh()
+            },
+            Kirigami.Action {
+                text: qsTr("Menu"); icon.name: "application-menu"
+                displayHint: Kirigami.DisplayHint.IconOnly
+                Kirigami.Action { text: qsTr("Report or idea…"); icon.name: "tools-report-bug"; onTriggered: reportDialog.open() }
+                Kirigami.Action { text: qsTr("Project page"); icon.name: "internet-services"; onTriggered: report.open("home") }
+                Kirigami.Action { text: qsTr("Support the author"); icon.name: "help-donate"; visible: report.support; onTriggered: report.open("support") }
+                Kirigami.Action { text: qsTr("Version %1").arg(report.version); enabled: false }
             }
         ]
         header: ColumnLayout {

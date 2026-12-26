@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Settings window for the PRO X2 SUPERSTRIKE mouse, the PRO X 2 LIGHTSPEED headset and Logitech webcams."""
-import os, sys, traceback
+import os, sys, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 # Draw in the main thread: the preview is painted by Python, and a separate drawing thread could deadlock with it
 os.environ["QSG_RENDER_LOOP"] = "basic"
-from PySide6.QtCore import Property, QLocale, QObject, QTranslator, QUrl, Signal, Slot
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import Property, QLocale, QObject, QStandardPaths, QTranslator, QUrl, Signal, Slot
+from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtWidgets import QApplication
 import access as access_rule
+import report as device_report
 import solaar_sync
 from camera import Camera
 from headset import Headset
@@ -18,6 +19,7 @@ from hid import AccessDenied, DeviceError
 from i18n import translate
 from mouse import Mouse, snap_dpi
 from preview import CameraView
+from version import HOME, SUPPORT, VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -203,6 +205,79 @@ class Access(QObject):
             self.granted.emit()
 
 
+class Report(QObject):
+    """The text for the author: collected in the background, shown, and only then copied or saved by the user."""
+    changed = Signal()
+    _done = Signal(str, str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.pool = ThreadPoolExecutor(1)
+        self._busy, self._text, self._closed = False, "", ""
+        self._done.connect(self._finish)
+
+    busy = Property(bool, lambda s: s._busy, notify=changed)
+    text = Property(str, lambda s: s._text, notify=changed)
+    closed = Property(str, lambda s: s._closed, notify=changed)
+    canAsk = Property(bool, lambda s: device_report.protected(), constant=True)
+    version = Property(str, lambda s: VERSION, constant=True)
+    support = Property(bool, lambda s: bool(SUPPORT), constant=True)
+
+    def _start(self, work):
+        if not self._busy:
+            self._busy = True
+            self.changed.emit()
+            self.pool.submit(self._work, work)
+
+    def _work(self, work):
+        text, closed = self._text, self._closed
+        try:
+            text, closed = work()
+        except Exception as e:
+            traceback.print_exc()
+            text = text or f"{type(e).__name__}: {e}"
+        self._done.emit(text, closed)
+
+    @Slot(str, str)
+    def _finish(self, text, closed):
+        self._busy, self._text, self._closed = False, text, closed
+        self.changed.emit()
+
+    @Slot()
+    def collect(self):
+        def work():
+            text, closed = device_report.collect()
+            return text, ", ".join(dict.fromkeys(closed))
+        self._start(work)
+
+    @Slot()
+    def askPassword(self):
+        def work():
+            text = device_report.with_password(self._text)
+            return (text, "") if text else (self._text, self._closed)
+        self._start(work)
+
+    @Slot()
+    def copy(self):
+        QGuiApplication.clipboard().setText(self._text)
+
+    @Slot(result=str)
+    def save(self):
+        folder = QStandardPaths.writableLocation(QStandardPaths.DownloadLocation) or os.path.expanduser("~")
+        path = os.path.join(folder, time.strftime("uohub-report-%Y-%m-%d-%H%M%S.txt"))
+        try:
+            with open(path, "w") as f:
+                f.write(self._text + "\n")
+        except OSError:
+            traceback.print_exc()
+            return ""
+        return path
+
+    @Slot(str)
+    def open(self, page):
+        QDesktopServices.openUrl(QUrl({"home": HOME, "support": SUPPORT}.get(page) or f"{HOME}/issues/new?template={page}.yml"))
+
+
 def install_translation(app):
     """The language of the system; English when there is no translation."""
     translator = QTranslator(app)
@@ -212,10 +287,11 @@ def install_translation(app):
             return
 
 
-def load(engine, mouse, headset, camera, access):
+def load(engine, mouse, headset, camera, access, report=None):
     qmlRegisterType(CameraView, "UOhub", 1, 0, "CameraView")
     access.granted.connect(mouse.refresh)
     access.granted.connect(headset.refresh)
+    engine.rootContext().setContextProperty("report", report or Report(engine))
     engine.rootContext().setContextProperty("access", access)
     engine.rootContext().setContextProperty("camera", camera)
     engine.rootContext().setContextProperty("mouse", mouse)

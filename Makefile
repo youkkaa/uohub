@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-VERSION = 0.1.1
+VERSION = $(shell sed -n 's/^VERSION = "\(.*\)"/\1/p' src/version.py)
 PREFIX ?= /usr
 SHARE = $(PREFIX)/share/uohub
 LRELEASE ?= $(firstword $(wildcard /usr/lib/qt6/bin/lrelease /usr/lib64/qt6/bin/lrelease) lrelease)

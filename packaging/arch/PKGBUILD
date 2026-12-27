@@ -11,7 +11,7 @@ depends=(python pyside6 kirigami qqc2-desktop-style hicolor-icon-theme)
 makedepends=(qt6-tools)
 optdepends=('python-yaml: live next to Solaar' 'python-gobject: live next to Solaar')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('22088140259bde7f057e057a8f0a946b908ea4efd9dc2205857f13b0500b19e9')
+sha256sums=('407559bbe83424411e57c67edc9b1088e4dfd4b3fc9e47347b7b97c3f0e50d28')
 
 build() { make -C "$pkgname-$pkgver"; }
 check() { make -C "$pkgname-$pkgver" check; }

@@ -4,7 +4,8 @@
 PRO X 2 LIGHTSPEED: the equalizer inside the headset (Centurion protocol). The computer talks to the USB receiver, which forwards messages to the headset over a "bridge".
 Along with the band gains the headset needs ready-made filter coefficients.
 
-G PRO X on the cable: sidetone, your own voice in the headset (HID++ 2.0). It has an equalizer function too (0x8310)
+G PRO X, wired: sidetone, your own voice in the headset (HID++ 2.0). The chip and its memory are in the USB adapter,
+the headset itself is a plain 3.5 mm one; the value survives unplugging. It has an equalizer function too (0x8310)
 and keeps the gains, but the sound does not change (checked by ear), so the app does not offer it.
 """
 import math, struct, time

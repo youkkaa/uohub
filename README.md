@@ -4,7 +4,7 @@ A small Linux app for Logitech devices, no G HUB needed:
 
 - **PRO X2 SUPERSTRIKE** mouse: DPI, actuation point, rapid trigger and click haptics (for both buttons or for each one), up to 5 profiles in the mouse memory.
 - **PRO X 2 LIGHTSPEED** headset: 5-band equalizer stored in the headset.
-- **G PRO X** headset on the cable: sidetone, how loudly you hear your own voice.
+- **G PRO X** headset with its USB adapter: sidetone, how loudly you hear your own voice. It is stored in the adapter.
 - **Webcams** (tested with StreamCam): live preview with a choice of resolution and frame rate, zoom and position, focus, exposure, color, anti-flicker and your own modes.
 
 Mouse and headset settings are written to the devices themselves, so they work in every program and after a reboot.
@@ -26,7 +26,7 @@ The interface is in English and Russian.
 |---|---|---|
 | PRO X2 SUPERSTRIKE mouse | ✅ Tested over the receiver and on the cable | DPI, buttons, profiles |
 | PRO X 2 LIGHTSPEED headset | ✅ Tested over the receiver | Equalizer |
-| G PRO X headset (wired, 046d:0aaa) | ✅ Tested on the cable | Sidetone. No equalizer: the headset keeps its settings, but the sound does not change |
+| G PRO X headset (wired) | ✅ Tested with its USB adapter (046d:0aaa); plugged straight into a 3.5 mm jack it has no settings | Sidetone. No equalizer: the headset keeps its settings, but the sound does not change |
 | StreamCam | ✅ Tested | Preview, picture settings, modes |
 | Other Logitech webcams | 🟡 Should work, not tested | Whatever the camera offers to the standard Linux driver |
 | Other mice and headsets, keyboards, microphones, lights, wheels | ❌ Not supported | |

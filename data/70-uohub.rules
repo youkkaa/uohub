@@ -10,6 +10,6 @@ ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c54d", TAG+="uaccess"
 ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c0a8", TAG+="uaccess"
 # PRO X 2 LIGHTSPEED receiver
 ATTRS{idVendor}=="046d", ATTRS{idProduct}=="0af7", TAG+="uaccess"
-# G PRO X on the cable
+# G PRO X: its USB adapter
 ATTRS{idVendor}=="046d", ATTRS{idProduct}=="0aaa", TAG+="uaccess"
 LABEL="uohub_end"

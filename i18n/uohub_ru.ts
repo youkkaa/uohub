@@ -440,8 +440,8 @@
             <translation>Свой голос в наушниках</translation>
         </message>
         <message>
-            <source>Sidetone: how loudly you hear yourself, 0 is off. If you hear nothing, start a program that uses the microphone.</source>
-            <translation>Sidetone: насколько громко ты слышишь себя, 0 — выключено. Если ничего не слышно, включи программу, которая использует микрофон.</translation>
+            <source>Sidetone: how loudly you hear yourself, 0 is off. If you hear nothing, make it louder, check that the microphone is on, and start a program that uses it.</source>
+            <translation>Sidetone: насколько громко ты слышишь себя, 0 — выключено. Если ничего не слышно, прибавь громкость, проверь, что микрофон включён, и открой программу, которая его использует.</translation>
         </message>
         <message>
             <source>Noise reduction</source>

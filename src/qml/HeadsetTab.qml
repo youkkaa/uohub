@@ -147,7 +147,7 @@ ColumnLayout {
                 QQC2.Label { text: qsTr("Your own voice in the headset"); font.bold: true }
                 QQC2.Label {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
-                    text: qsTr("Sidetone: how loudly you hear yourself, 0 is off. If you hear nothing, start a program that uses the microphone.")
+                    text: qsTr("Sidetone: how loudly you hear yourself, 0 is off. If you hear nothing, make it louder, check that the microphone is on, and start a program that uses it.")
                 }
                 LevelRow {
                     id: voice

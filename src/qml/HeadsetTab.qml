@@ -168,6 +168,61 @@ ColumnLayout {
                         checked = Qt.binding(() => headset.state.noise === 1)
                     }
                 }
+                // only for the headset whose mute button was checked to give exact silence
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.largeSpacing
+                    visible: micIcon.available && headset.model === "PRO X 2 LIGHTSPEED"
+                    Kirigami.Separator { Layout.fillWidth: true }
+                    QQC2.Switch {
+                        text: qsTr("Always show the microphone state on the screen")
+                        checked: micIcon.shown
+                        onToggled: {
+                            micIcon.show(checked)
+                            checked = Qt.binding(() => micIcon.shown)
+                        }
+                    }
+                    QQC2.Label {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                        text: qsTr("A small icon in a corner, over all windows. Crossed out: the microphone is off, by the button on the headset or in the system. It appears while a program uses the microphone.")
+                    }
+                    RowLayout {
+                        visible: micIcon.shown
+                        QQC2.Label { text: qsTr("Corner") }
+                        QQC2.ComboBox {
+                            readonly property var corners: ["top-left", "top-right", "bottom-left", "bottom-right"]
+                            Layout.fillWidth: true
+                            wheelEnabled: false
+                            Accessible.name: qsTr("Corner")
+                            model: [qsTr("Top left"), qsTr("Top right"), qsTr("Bottom left"), qsTr("Bottom right")]
+                            currentIndex: corners.indexOf(micIcon.corner)
+                            onActivated: i => {
+                                micIcon.setCorner(corners[i])
+                                currentIndex = Qt.binding(() => corners.indexOf(micIcon.corner))
+                            }
+                        }
+                    }
+                    QQC2.CheckBox {
+                        visible: micIcon.shown
+                        Layout.fillWidth: true
+                        text: qsTr("Also when no program uses the microphone")
+                        checked: micIcon.always
+                        onToggled: {
+                            micIcon.setAlways(checked)
+                            checked = Qt.binding(() => micIcon.always)
+                        }
+                    }
+                    QQC2.Label {
+                        visible: micIcon.shown && micIcon.always
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                        text: qsTr("The microphone stays switched on for this, so the headset battery may run down faster and the headset may not turn itself off.")
+                    }
+                    QQC2.Label {
+                        visible: micIcon.error !== ""
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Kirigami.Theme.negativeTextColor
+                        text: micIcon.error
+                    }
+                }
             }
         }
         Kirigami.AbstractCard {

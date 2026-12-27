@@ -448,6 +448,42 @@
             <translation>Шумоподавление</translation>
         </message>
         <message>
+            <source>Always show the microphone state on the screen</source>
+            <translation>Всегда показывать состояние микрофона</translation>
+        </message>
+        <message>
+            <source>A small icon in a corner, over all windows. Crossed out: the microphone is off, by the button on the headset or in the system. It appears while a program uses the microphone.</source>
+            <translation>Маленький значок в углу экрана, поверх всех окон. Перечёркнут — микрофон выключен кнопкой на наушниках или в системе. Появляется, пока микрофоном пользуется какая-то программа.</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>Угол</translation>
+        </message>
+        <message>
+            <source>Top left</source>
+            <translation>Сверху слева</translation>
+        </message>
+        <message>
+            <source>Top right</source>
+            <translation>Сверху справа</translation>
+        </message>
+        <message>
+            <source>Bottom left</source>
+            <translation>Снизу слева</translation>
+        </message>
+        <message>
+            <source>Bottom right</source>
+            <translation>Снизу справа</translation>
+        </message>
+        <message>
+            <source>Also when no program uses the microphone</source>
+            <translation>Даже когда микрофоном никто не пользуется</translation>
+        </message>
+        <message>
+            <source>The microphone stays switched on for this, so the headset battery may run down faster and the headset may not turn itself off.</source>
+            <translation>Для этого микрофон всё время включён, поэтому наушники могут быстрее разряжаться и не выключаться сами.</translation>
+        </message>
+        <message>
             <source>Power</source>
             <translation>Питание</translation>
         </message>

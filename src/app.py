@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Settings window for the PRO X2 SUPERSTRIKE mouse, Logitech headsets and webcams."""
-import os, sys, time, traceback
+import os, subprocess, sys, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 # Draw in the main thread: the preview is painted by Python, and a separate drawing thread could deadlock with it
@@ -11,6 +11,7 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtWidgets import QApplication
 import access as access_rule
+import micicon
 import report as device_report
 import solaar_sync
 from camera import Camera
@@ -258,6 +259,68 @@ class Access(QObject):
             self.granted.emit()
 
 
+class MicIcon(QObject):
+    """The icon in a corner of the screen: a user service that is switched on and off here."""
+    changed = Signal()
+    _done = Signal(bool, str)
+
+    def __init__(self):
+        super().__init__()
+        self.pool = ThreadPoolExecutor(1)
+        self._available, self._values = micicon.available(), micicon.load()
+        self._shown, self._error = self._available and self.enabled(), ""
+        self._done.connect(self._finish)
+
+    available = Property(bool, lambda s: s._available, constant=True)
+    shown = Property(bool, lambda s: s._shown, notify=changed)
+    corner = Property(str, lambda s: s._values["corner"], notify=changed)
+    always = Property(bool, lambda s: s._values["always"], notify=changed)
+    error = Property(str, lambda s: s._error, notify=changed)
+
+    @staticmethod
+    def systemctl(*args):
+        return subprocess.run(["systemctl", "--user", *args, micicon.SERVICE], capture_output=True, text=True)
+
+    def enabled(self):
+        try:
+            return self.systemctl("is-enabled").returncode == 0
+        except OSError:
+            return False
+
+    @Slot(bool)
+    def show(self, on):
+        def work():
+            try:
+                r = self.systemctl("enable" if on else "disable", "--now")
+                error = r.stderr.strip() if r.returncode else ""
+            except OSError as e:
+                error = str(e)
+            self._done.emit(self.enabled(), error)
+        self.pool.submit(work)
+
+    @Slot(bool, str)
+    def _finish(self, shown, error):
+        self._shown, self._error = shown, error
+        self.changed.emit()
+
+    def _set(self, **values):
+        self._values = {**self._values, **values}
+        try:
+            micicon.save(self._values)
+            self._error = ""
+        except OSError as e:
+            self._error = str(e)
+        self.changed.emit()
+
+    @Slot(str)
+    def setCorner(self, corner):
+        self._set(corner=corner)
+
+    @Slot(bool)
+    def setAlways(self, always):
+        self._set(always=always)
+
+
 class Report(QObject):
     """The text for the author: collected in the background, shown, and only then copied or saved by the user."""
     changed = Signal()
@@ -340,11 +403,13 @@ def install_translation(app):
             return
 
 
-def load(engine, mouse, headset, camera, access, report=None):
+def load(engine, mouse, headset, camera, access, report=None, mic_icon=None):
     qmlRegisterType(CameraView, "UOhub", 1, 0, "CameraView")
     access.granted.connect(mouse.refresh)
     access.granted.connect(headset.refresh)
     engine.rootContext().setContextProperty("report", report or Report(engine))
+    engine.mic_icon = mic_icon or MicIcon()
+    engine.rootContext().setContextProperty("micIcon", engine.mic_icon)
     engine.rootContext().setContextProperty("access", access)
     engine.rootContext().setContextProperty("camera", camera)
     engine.rootContext().setContextProperty("mouse", mouse)

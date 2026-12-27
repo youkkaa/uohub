@@ -25,6 +25,7 @@ install: all
 	install -d $(DESTDIR)$(SHARE)/qml $(DESTDIR)$(SHARE)/i18n
 	install -m644 src/*.py $(DESTDIR)$(SHARE)/
 	install -m644 src/qml/*.qml $(DESTDIR)$(SHARE)/qml/
+	install -m644 src/qml/*.svg $(DESTDIR)$(SHARE)/qml/
 	install -m644 $(QM) $(DESTDIR)$(SHARE)/i18n/
 	install -Dm644 data/70-uohub.rules $(DESTDIR)$(PREFIX)/lib/udev/rules.d/70-uohub.rules
 	install -Dm644 data/70-uohub.rules $(DESTDIR)$(SHARE)/70-uohub.rules
@@ -34,6 +35,7 @@ install: all
 	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/licenses/uohub/LICENSE
 	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/lib/systemd/user
 	sed 's|@SHARE@|$(SHARE)|' data/uohub-camera.service.in > $(DESTDIR)$(PREFIX)/lib/systemd/user/uohub-camera.service
+	sed 's|@SHARE@|$(SHARE)|' data/uohub-mic.service.in > $(DESTDIR)$(PREFIX)/lib/systemd/user/uohub-mic.service
 	sed 's|@SHARE@|$(SHARE)|' data/uohub.in > $(DESTDIR)$(PREFIX)/bin/uohub
 	chmod 755 $(DESTDIR)$(PREFIX)/bin/uohub
 

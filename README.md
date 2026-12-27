@@ -8,7 +8,9 @@ A small Linux app for Logitech devices, no G HUB needed:
 - **Webcams** (tested with StreamCam): live preview with a choice of resolution and frame rate, zoom and position, focus, exposure, color, anti-flicker and your own modes.
 
 Mouse and headset settings are written to the devices themselves, so they work in every program and after a reboot.
-A webcam forgets its settings when unplugged, so the installed app puts them back when the camera connects. Nothing stays running in the background.
+The mute button on the PRO X 2 LIGHTSPEED is known only to the headset, so the app can show a small microphone icon in a corner of the screen (Headset tab, off by default, KDE Plasma on Wayland).
+To know the state it checks whether the microphone gives complete silence; the sound is not saved or sent anywhere.
+A webcam forgets its settings when unplugged, so the installed app puts them back when the camera connects. Nothing stays running in the background unless you turn the microphone icon on.
 Resolution and frame rate apply to the preview only: on Linux every program picks its own.
 The interface is in English and Russian.
 
@@ -25,7 +27,7 @@ The interface is in English and Russian.
 | Device | Status | What works |
 |---|---|---|
 | PRO X2 SUPERSTRIKE mouse | ✅ Tested over the receiver and on the cable | DPI, buttons, profiles |
-| PRO X 2 LIGHTSPEED headset | ✅ Tested over the receiver | Equalizer, sidetone, noise reduction, automatic power-off |
+| PRO X 2 LIGHTSPEED headset | ✅ Tested over the receiver | Equalizer, sidetone, noise reduction, automatic power-off, microphone icon |
 | G PRO X headset (wired) | ✅ Tested with its USB adapter (046d:0aaa); plugged straight into a 3.5 mm jack it has no settings | Sidetone, noise reduction. No equalizer: the headset keeps its settings, but the sound does not change |
 | StreamCam | ✅ Tested | Preview, picture settings, modes |
 | Other Logitech webcams | 🟡 Should work, not tested | Whatever the camera offers to the standard Linux driver |
@@ -51,7 +53,7 @@ It has not been tried on other systems yet. If it works on yours, please tell us
 Open a terminal, paste this command (Ctrl+Shift+V) and press Enter. It downloads the package and installs it, so there is no need to download any files by hand:
 
 ```
-curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.3.0/uohub-0.3.0-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.3.0-1-any.pkg.tar.zst
+curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.4.0/uohub-0.4.0-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.4.0-1-any.pkg.tar.zst
 ```
 
 That is all: the package includes the rule that gives access to the devices. If they are not found right away, unplug the receiver or the cable and plug it in again.

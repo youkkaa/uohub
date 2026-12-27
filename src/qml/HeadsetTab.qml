@@ -186,6 +186,11 @@ ColumnLayout {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
                         text: qsTr("A small icon in a corner, over all windows. Crossed out: the microphone is off, by the button on the headset or in the system. It appears while a program uses the microphone.")
                     }
+                    QQC2.Label {
+                        visible: micIcon.shown && !micIcon.always
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                        text: qsTr("If you switch between microphones, choose Default as the input device in Discord and switch the microphone in the system sound settings. Otherwise Discord may keep the old microphone open, and the icon stays.")
+                    }
                     RowLayout {
                         visible: micIcon.shown
                         QQC2.Label { text: qsTr("Corner") }

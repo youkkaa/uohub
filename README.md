@@ -53,7 +53,7 @@ It has not been tried on other systems yet. If it works on yours, please tell us
 Open a terminal, paste this command (Ctrl+Shift+V) and press Enter. It downloads the package and installs it, so there is no need to download any files by hand:
 
 ```
-curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.4.0/uohub-0.4.0-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.4.0-1-any.pkg.tar.zst
+curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.4.1/uohub-0.4.1-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.4.1-1-any.pkg.tar.zst
 ```
 
 That is all: the package includes the rule that gives access to the devices. If they are not found right away, unplug the receiver or the cable and plug it in again.

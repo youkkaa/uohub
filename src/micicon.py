@@ -66,12 +66,19 @@ class Detector:
 
 def examine(sources, outputs):
     """(name of the headset microphone or "", muted in the system, used by another program) from the answers of pactl"""
+    real = {s["index"] for s in sources if s.get("properties", {}).get("device.vendor.id") and not s["name"].endswith(".monitor")}
+    current = {}
+    for o in sorted(outputs, key=lambda o: o.get("index", 0)):
+        p = o.get("properties", {})
+        if o.get("source") in real and not o.get("corked") and p.get("node.name") != NODE:
+            # Discord in a browser engine often does not let go of the previous microphone after a switch:
+            # of all its microphones only the one opened last counts. Other programs may really use several.
+            browser = p.get("media.name") == "RecordStream" and o.get("client") is not None
+            current[("client", o["client"]) if browser else ("stream", o.get("index"))] = o["source"]
     for s in sources:
         p = s.get("properties", {})
         if (p.get("device.vendor.id"), p.get("device.product.id")) == (VENDOR, PRODUCT) and not s["name"].endswith(".monitor"):
-            used = any(o.get("source") == s["index"] and not o.get("corked") and o.get("properties", {}).get("node.name") != NODE
-                       for o in outputs)
-            return s["name"], bool(s.get("mute")), used
+            return s["name"], bool(s.get("mute")), s["index"] in current.values()
     return "", False, False
 
 

@@ -10,8 +10,8 @@ def source(index=5, product=I.PRODUCT, name="headset", mute=False):
     return {"index": index, "name": name, "mute": mute, "properties": {"device.vendor.id": I.VENDOR, "device.product.id": product}}
 
 
-def output(source, name="Discord", corked=False):
-    return {"source": source, "corked": corked, "properties": {"node.name": name}}
+def output(source, name="Discord", corked=False, index=1, client="7", media="RecordStream"):
+    return {"index": index, "client": client, "source": source, "corked": corked, "properties": {"node.name": name, "media.name": media}}
 
 
 class Detect(unittest.TestCase):
@@ -41,6 +41,16 @@ class Examine(unittest.TestCase):
         self.assertEqual(I.examine(s, [output(5)]), ("headset", False, True))
         self.assertEqual(I.examine([source(mute=True)], []), ("headset", True, False))
         self.assertEqual(I.examine(s[:2], [output(1)]), ("", False, False))
+
+    def test_browser_keeps_the_old_microphone(self):
+        s = [source(1, "0x0aaa", "other"), source(), {"index": 9, "name": "screen-share", "properties": {}}]
+        used = lambda *o: I.examine(s, list(o))[2]
+        self.assertTrue(used(output(1, index=10), output(5, index=11)))
+        self.assertFalse(used(output(5, index=10), output(1, index=11)))
+        self.assertFalse(used(output(1, index=11), output(5, index=10)))                    # the order of the list does not matter
+        self.assertTrue(used(output(5, index=10), output(9, index=11)))                     # the sound of a shared screen is not a microphone
+        self.assertTrue(used(output(5, index=10), output(1, index=11, client="8")))         # another program
+        self.assertTrue(used(output(5, index=10, media="OBS"), output(1, index=11, media="OBS")))
 
 
 class Config(unittest.TestCase):

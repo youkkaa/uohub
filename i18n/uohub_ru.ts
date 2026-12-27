@@ -456,6 +456,10 @@
             <translation>Маленький значок в углу экрана, поверх всех окон. Перечёркнут — микрофон выключен кнопкой на наушниках или в системе. Появляется, пока микрофоном пользуется какая-то программа.</translation>
         </message>
         <message>
+            <source>If you switch between microphones, choose Default as the input device in Discord and switch the microphone in the system sound settings. Otherwise Discord may keep the old microphone open, and the icon stays.</source>
+            <translation>Если переключаешься между микрофонами, выбери в Discord устройство ввода «Default», а сам микрофон меняй в настройках звука системы. Иначе Discord может не отпустить старый микрофон, и значок останется.</translation>
+        </message>
+        <message>
             <source>Corner</source>
             <translation>Угол</translation>
         </message>

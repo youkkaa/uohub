@@ -241,6 +241,26 @@
             <translation>Наушники не сохранили эквалайзер. Повтори ещё раз.</translation>
         </message>
         <message>
+            <source>G PRO X headset</source>
+            <translation>наушники G PRO X</translation>
+        </message>
+        <message>
+            <source>Connection lost: {device}. Check the cable.</source>
+            <translation>Пропала связь: {device}. Проверь кабель.</translation>
+        </message>
+        <message>
+            <source>The headset does not answer. Plug it in again.</source>
+            <translation>Наушники не отвечают. Переподключи их.</translation>
+        </message>
+        <message>
+            <source>The sidetone setting is out of range.</source>
+            <translation>Громкость своего голоса вне допустимых пределов.</translation>
+        </message>
+        <message>
+            <source>The headset did not save the setting. Try again.</source>
+            <translation>Наушники не сохранили настройку. Повтори ещё раз.</translation>
+        </message>
+        <message>
             <source>Your system does not let the app talk to the {device} yet.</source>
             <translation>Система пока не пускает программу к устройству: {device}.</translation>
         </message>
@@ -329,6 +349,10 @@
             <translation>Неожиданная ошибка: {text}</translation>
         </message>
         <message>
+            <source>Headset not found. Connect it and press Refresh.</source>
+            <translation>Наушники не найдены. Подключи их и нажми «Обновить».</translation>
+        </message>
+        <message>
             <source>No Logitech camera found. Plug it in and press Refresh.</source>
             <translation>Камера Logitech не найдена. Подключи её и нажми «Обновить».</translation>
         </message>
@@ -363,6 +387,22 @@
     </context>
     <context>
         <name>HeadsetTab</name>
+        <message>
+            <source>Your own voice</source>
+            <translation>Свой голос в наушниках</translation>
+        </message>
+        <message>
+            <source>Sidetone: how loudly you hear yourself in the headset, 0 is off</source>
+            <translation>Sidetone: насколько громко ты слышишь себя, 0 — выключено</translation>
+        </message>
+        <message>
+            <source>If you hear nothing, start a program that uses the microphone.</source>
+            <translation>Если ничего не слышно, включи программу, которая использует микрофон.</translation>
+        </message>
+        <message>
+            <source>There is no equalizer here: this headset keeps its settings, but the sound does not change.</source>
+            <translation>Эквалайзера здесь нет: наушники сохраняют его настройки, но звук не меняется.</translation>
+        </message>
         <message>
             <source>Equalizer</source>
             <translation>Эквалайзер</translation>

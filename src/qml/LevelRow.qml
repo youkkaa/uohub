@@ -31,6 +31,6 @@ RowLayout {
     }
     QQC2.Label {
         text: row.value; font.bold: true; horizontalAlignment: Text.AlignRight
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 1.2
+        Layout.preferredWidth: Kirigami.Units.gridUnit * (row.to > 99 ? 2 : 1.2)
     }
 }

@@ -12,19 +12,56 @@ ColumnLayout {
     readonly property var freqs: headset.state.freqs ?? [80, 240, 750, 2200, 6600]
     readonly property bool dragging: [...Array(bands.count).keys()].some(i => bands.itemAt(i)?.pressed ?? false)
 
+    readonly property bool equalizer: !headset.ready || headset.state.gains !== undefined
+    property int sidetone: 0
+
     function setGains(g) { gains = g; timer.restart() }
-    function flush() { if (timer.running) { timer.stop(); headset.setGains(gains) } }
+    function flush() {
+        if (timer.running) { timer.stop(); headset.setGains(gains) }
+        if (voiceTimer.running) { voiceTimer.stop(); headset.setSidetone(sidetone) }
+    }
     function same(a, b) { return a.length === b.length && a.every((x, i) => x === b[i]) }
 
     Connections {
         target: headset
         function onChanged() {
-            if (headset.ready && !headset.busy && !tab.dragging && !timer.running) tab.gains = [...headset.state.gains]
+            if (!headset.ready || headset.busy) return
+            if (headset.state.gains && !tab.dragging && !timer.running) tab.gains = [...headset.state.gains]
+            if (headset.state.sidetone !== undefined && !voice.pressed && !voiceTimer.running) tab.sidetone = headset.state.sidetone
         }
     }
     Timer { id: timer; interval: 250; onTriggered: tab.dragging ? restart() : headset.setGains(tab.gains) }
+    Timer { id: voiceTimer; interval: 250; onTriggered: voice.pressed ? restart() : headset.setSidetone(tab.sidetone) }
 
     Kirigami.AbstractCard {
+        Layout.fillWidth: true
+        visible: headset.state.sidetone !== undefined
+        contentItem: ColumnLayout {
+            spacing: Kirigami.Units.largeSpacing
+            Kirigami.Heading { text: qsTr("Your own voice"); level: 2 }
+            QQC2.Label {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                text: qsTr("Sidetone: how loudly you hear yourself in the headset, 0 is off")
+            }
+            LevelRow {
+                id: voice
+                Layout.fillWidth: true
+                name: qsTr("Your own voice")
+                from: 0; to: 100
+                value: tab.sidetone
+                onEdited: v => { tab.sidetone = v; voiceTimer.restart() }
+            }
+        }
+    }
+    QQC2.Label {
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+        visible: headset.state.sidetone !== undefined
+        text: qsTr("If you hear nothing, start a program that uses the microphone.") + "\n"
+            + qsTr("There is no equalizer here: this headset keeps its settings, but the sound does not change.")
+    }
+
+    Kirigami.AbstractCard {
+        visible: tab.equalizer
         Layout.fillWidth: true
         contentItem: ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
@@ -117,6 +154,7 @@ ColumnLayout {
     }
     QQC2.Label {
         Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+        visible: tab.equalizer
         text: qsTr("The equalizer runs inside the headset, so it works in every program.")
     }
 }

@@ -41,6 +41,18 @@ class HidDevice:
                 raise AccessDenied(translate("Device", "Your system does not let the app talk to the {device} yet.").format(device=self.title()))
         raise DeviceError(translate("Device", "Not found: {device}. Check the USB receiver.").format(device=self.title()))
 
+    @classmethod
+    def present(cls):
+        """Whether it is plugged in; nothing is opened or asked."""
+        for h in glob.glob("/sys/class/hidraw/hidraw*"):
+            try:
+                text = Path(h, "device/uevent").read_text().upper()
+            except OSError:
+                continue
+            if any(hid_id in text for hid_id, _ in cls.HID_IDS):
+                return True
+        return False
+
     def title(self):
         raise NotImplementedError
 

@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Logitech PRO X 2 LIGHTSPEED: the equalizer inside the headset (Centurion protocol).
+"""Logitech headsets.
 
-The computer talks to the USB receiver, which forwards messages to the headset over a "bridge".
+PRO X 2 LIGHTSPEED: the equalizer inside the headset (Centurion protocol). The computer talks to the USB receiver, which forwards messages to the headset over a "bridge".
 Along with the band gains the headset needs ready-made filter coefficients.
+
+G PRO X on the cable: sidetone, your own voice in the headset (HID++ 2.0). It has an equalizer function too (0x8310)
+and keeps the gains, but the sound does not change (checked by ear), so the app does not offer it.
 """
 import math, struct, time
 from hid import DeviceError, HidDevice
@@ -45,6 +48,7 @@ def eq_payload(slot, bands):
 
 
 class Headset(HidDevice):
+    MODEL = "PRO X 2 LIGHTSPEED"
     HID_IDS = (("0000046D:00000AF7", 0),)
 
     def title(self):
@@ -120,3 +124,48 @@ class Headset(HidDevice):
             self.req(self.eq_f, 2, eq_payload(slot, new))
         if self.bands(LIVE) != new or self.bands(SAVED) != new:
             raise DeviceError(translate("Device", "The headset did not save the equalizer. Try again."))
+
+
+class WiredHeadset(HidDevice):
+    MODEL = "G PRO X"
+    HID_IDS = (("0000046D:00000AAA", 1),)
+    MARK = b"\x85\x11"                                # long HID++ report
+
+    def title(self):
+        return translate("Device", "G PRO X headset")
+
+    def lost(self):
+        return DeviceError(translate("Device", "Connection lost: {device}. Check the cable.").format(device=self.title()))
+
+    def setup(self):
+        self.sidetone_f = self.req(0, 0, 0x83, 0x00)[0]
+        if not self.sidetone_f:
+            raise DeviceError(translate("Device", "The headset does not support feature {code}.").format(code="0x8300"))
+
+    def req(self, fi, fn, *params):
+        tag = fn << 4 | self.SW
+        self.drain()
+        self.send(bytes([0x11, self.index, fi, tag]) + bytes(params).ljust(16, b"\0"))
+        end = time.monotonic() + 1.5
+        while time.monotonic() < end:
+            r = self.receive(0.2)
+            if not r or len(r) < 6 or r[0] != 0x11:
+                continue
+            if r[2] in (0xFF, 0x8F) and r[3] == fi and r[4] == tag:
+                raise DeviceError(translate("Device", "The headset rejected the command (error {code}).").format(code=f"{r[5]:#x}"))
+            if r[2] == fi and r[3] == tag:
+                return r[4:]
+        raise DeviceError(translate("Device", "The headset does not answer. Plug it in again."))
+
+    def state(self):
+        return {"sidetone": min(self.req(self.sidetone_f, 0)[0], 100)}
+
+    def set_sidetone(self, level):
+        if not 0 <= level <= 100:                      # the headset itself accepts more
+            raise DeviceError(translate("Device", "The sidetone setting is out of range."))
+        self.req(self.sidetone_f, 1, level)
+        if self.req(self.sidetone_f, 0)[0] != level:
+            raise DeviceError(translate("Device", "The headset did not save the setting. Try again."))
+
+
+MODELS = (Headset, WiredHeadset)

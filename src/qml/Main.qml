@@ -32,10 +32,10 @@ Kirigami.ApplicationWindow {
         rightPadding: beside ? Kirigami.Units.gridUnit : margin
         topPadding: root.wide && !beside ? Math.max(Kirigami.Units.gridUnit, (height - Kirigami.Units.gridUnit * 34) * 0.35) : Kirigami.Units.gridUnit
 
-        title: root.tab === 3 ? (camera.state.name ?? qsTr("Camera")) : root.tab === 2 ? "PRO X 2 LIGHTSPEED" : "X2 SUPERSTRIKE"
+        title: root.tab === 3 ? (camera.state.name ?? qsTr("Camera")) : root.tab === 2 ? (headset.model || qsTr("Headset")) : "X2 SUPERSTRIKE"
         actions: [
             Kirigami.Action {
-                visible: root.device.ready && root.tab !== 3
+                visible: root.device.state.battery !== undefined
                 text: qsTr("Battery %1%").arg(root.device.state.battery ?? 0)
                 icon.name: "battery-symbolic"
                 enabled: false
@@ -98,6 +98,25 @@ Kirigami.ApplicationWindow {
 
         ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
+
+            // several headsets at once: choose one
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.tab === 2 && headset.models.length > 1
+                Repeater {
+                    model: headset.models
+                    QQC2.Button {
+                        required property string modelData
+                        text: modelData
+                        icon.name: headset.model === modelData ? "checkmark" : "audio-headphones"
+                        font.bold: headset.model === modelData
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        down: headset.model === modelData ? true : undefined
+                        onClicked: if (headset.model !== modelData) { headsetTab.flush(); headset.select(modelData) }
+                    }
+                }
+            }
 
             // Shown only when the udev rule is missing; packages install it by themselves
             Kirigami.InlineMessage {

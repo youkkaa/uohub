@@ -8,13 +8,15 @@
   <project_license>GPL-3.0-or-later</project_license>
   <developer id="io.github.youkkaa"><name>youkkaa</name></developer>
   <description>
-    <p>Settings for the PRO X2 SUPERSTRIKE mouse, the PRO X 2 LIGHTSPEED headset and Logitech webcams. Unofficial project, not affiliated with Logitech.</p>
-    <p xml:lang="ru">Настройка мыши PRO X2 SUPERSTRIKE, наушников PRO X 2 LIGHTSPEED и веб-камер Logitech. Неофициальный проект, не связан с Logitech.</p>
+    <p>Settings for the PRO X2 SUPERSTRIKE mouse, the PRO X 2 LIGHTSPEED and G PRO X headsets and Logitech webcams. Unofficial project, not affiliated with Logitech.</p>
+    <p xml:lang="ru">Настройка мыши PRO X2 SUPERSTRIKE, наушников PRO X 2 LIGHTSPEED и G PRO X и веб-камер Logitech. Неофициальный проект, не связан с Logitech.</p>
     <ul>
       <li>DPI, button settings and profiles in the mouse memory</li>
       <li xml:lang="ru">DPI, настройки кнопок и профили в памяти мыши</li>
       <li>Equalizer stored in the headset</li>
       <li xml:lang="ru">Эквалайзер в памяти наушников</li>
+      <li>Sidetone of the G PRO X headset</li>
+      <li xml:lang="ru">Громкость своего голоса в наушниках G PRO X</li>
       <li>Webcam preview, picture settings and modes</li>
       <li xml:lang="ru">Предпросмотр, настройки картинки и режимы камеры</li>
     </ul>

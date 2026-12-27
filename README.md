@@ -4,6 +4,7 @@ A small Linux app for Logitech devices, no G HUB needed:
 
 - **PRO X2 SUPERSTRIKE** mouse: DPI, actuation point, rapid trigger and click haptics (for both buttons or for each one), up to 5 profiles in the mouse memory.
 - **PRO X 2 LIGHTSPEED** headset: 5-band equalizer stored in the headset.
+- **G PRO X** headset on the cable: sidetone, how loudly you hear your own voice.
 - **Webcams** (tested with StreamCam): live preview with a choice of resolution and frame rate, zoom and position, focus, exposure, color, anti-flicker and your own modes.
 
 Mouse and headset settings are written to the devices themselves, so they work in every program and after a reboot.
@@ -25,6 +26,7 @@ The interface is in English and Russian.
 |---|---|---|
 | PRO X2 SUPERSTRIKE mouse | ✅ Tested over the receiver and on the cable | DPI, buttons, profiles |
 | PRO X 2 LIGHTSPEED headset | ✅ Tested over the receiver | Equalizer |
+| G PRO X headset (wired, 046d:0aaa) | ✅ Tested on the cable | Sidetone. No equalizer: the headset keeps its settings, but the sound does not change |
 | StreamCam | ✅ Tested | Preview, picture settings, modes |
 | Other Logitech webcams | 🟡 Should work, not tested | Whatever the camera offers to the standard Linux driver |
 | Other mice and headsets, keyboards, microphones, lights, wheels | ❌ Not supported | |
@@ -49,10 +51,10 @@ It has not been tried on other systems yet. If it works on yours, please tell us
 Open a terminal, paste this command (Ctrl+Shift+V) and press Enter. It downloads the package and installs it, so there is no need to download any files by hand:
 
 ```
-curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.2.1/uohub-0.2.1-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.2.1-1-any.pkg.tar.zst
+curl -fLO --output-dir /tmp https://github.com/youkkaa/uohub/releases/download/v0.3.0/uohub-0.3.0-1-any.pkg.tar.zst && sudo pacman -U /tmp/uohub-0.3.0-1-any.pkg.tar.zst
 ```
 
-That is all: the package includes the rule that gives access to the devices. If they are not found right away, unplug the receiver and plug it in again.
+That is all: the package includes the rule that gives access to the devices. If they are not found right away, unplug the receiver or the cable and plug it in again.
 Open **UOhub** from the application menu.
 
 To remove the app: `sudo pacman -Rs uohub`. Settings stored in the mouse and the headset stay there.
@@ -61,7 +63,7 @@ To remove the app: `sudo pacman -Rs uohub`. Settings stored in the mouse and the
 
 | What you see | What to do |
 |---|---|
-| The mouse or the headset is not found | Unplug its receiver, plug it in again and press the refresh button at the top right. A sleeping mouse has to be moved first |
+| The mouse or the headset is not found | Unplug its receiver or cable, plug it in again and press the refresh button at the top right. A sleeping mouse has to be moved first |
 | The camera is busy | Another program is using it: close it there, then turn the preview on again |
 | The camera picture looks wrong | On the Camera tab choose **Default** in the Mode list: it brings back the factory settings |
 | Something else | Menu at the top right, **Report or idea…**, or [tell us](https://github.com/youkkaa/uohub/issues/new/choose) |

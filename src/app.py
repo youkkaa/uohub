@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Settings window for the PRO X2 SUPERSTRIKE mouse, the PRO X 2 LIGHTSPEED headset and Logitech webcams."""
+"""Settings window for the PRO X2 SUPERSTRIKE mouse, Logitech headsets and webcams."""
 import os, sys, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
@@ -14,7 +14,7 @@ import access as access_rule
 import report as device_report
 import solaar_sync
 from camera import Camera
-from headset import Headset
+from headset import MODELS
 from hid import AccessDenied, DeviceError
 from i18n import translate
 from mouse import Mouse, snap_dpi
@@ -133,7 +133,59 @@ class MouseDevice(Device):
 
 
 class HeadsetDevice(Device):
-    DRIVER, MERGE = Headset, ("set_gains",)
+    """One of the connected headsets: the one the user picked, or the first that answers."""
+    MERGE, MODELS = ("set_gains", "set_sidetone"), MODELS
+
+    def __init__(self):
+        super().__init__()
+        self._model, self._models = "", []      # set by the worker before it reports back
+        self.wanted, self.writing = "", False   # only the worker uses these
+
+    # a signal of its own: PySide crashes when a property names a signal of the parent class
+    modelChanged = Signal()
+    model = Property(str, lambda s: s._model, notify=modelChanged)
+    models = Property("QStringList", lambda s: s._models, notify=modelChanged)
+
+    def DRIVER(self):
+        found = [m for m in self.MODELS if m.present()]
+        names = [m.MODEL for m in found]
+        if not found or self.writing and self.wanted not in names:      # a change must not reach another headset
+            self._models, self._model, self.wanted = names, "", ""
+            raise DeviceError(translate("Device", "Headset not found. Connect it and press Refresh."))
+        chosen = found[names.index(self.wanted)] if self.wanted in names else found[0]
+        if self.wanted not in names and len(found) > 1:
+            for m in found:
+                try:
+                    with m():
+                        chosen = m
+                        break
+                except DeviceError:
+                    pass
+        self._models, self._model, self.wanted = names, chosen.MODEL, chosen.MODEL
+        return chosen()
+
+    def _work(self, op, args):
+        if op == "select":
+            self.wanted, op, args = args["model"], "", {}
+        self.writing = bool(op)
+        super()._work(op, args)
+
+    @Slot(object, str, bool, bool)
+    def _finish(self, state, error, solaar, denied):
+        if state:
+            state["model"] = self._model
+        elif self._state.get("model") != self._model:
+            self._state = {}                    # do not show the settings of another headset
+        self.modelChanged.emit()
+        super()._finish(state, error, solaar, denied)
+
+    @Slot(str)
+    def select(self, model):
+        self.push("select", model=model)
+
+    @Slot(int)
+    def setSidetone(self, v):
+        self.push("set_sidetone", level=v)
 
     @Slot("QVariantList")
     def setGains(self, v):

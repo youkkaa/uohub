@@ -134,7 +134,7 @@ class MouseDevice(Device):
 
 class HeadsetDevice(Device):
     """One of the connected headsets: the one the user picked, or the first that answers."""
-    MERGE, MODELS = ("set_gains", "set_sidetone"), MODELS
+    MERGE, MODELS = ("set_gains", "set_options"), MODELS
 
     def __init__(self):
         super().__init__()
@@ -183,9 +183,10 @@ class HeadsetDevice(Device):
     def select(self, model):
         self.push("select", model=model)
 
-    @Slot(int)
-    def setSidetone(self, v):
-        self.push("set_sidetone", level=v)
+    @Slot(str, int)
+    def setOption(self, key, value):
+        """key: sidetone, noise (0 or 1) or off (minutes, 0 is never)"""
+        self.push("set_options", **{key: value})
 
     @Slot("QVariantList")
     def setGains(self, v):

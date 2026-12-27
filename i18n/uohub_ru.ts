@@ -205,6 +205,10 @@
     <context>
         <name>Device</name>
         <message>
+            <source>The headset setting is out of range.</source>
+            <translation>Настройка наушников вне допустимых пределов.</translation>
+        </message>
+        <message>
             <source>PRO X 2 LIGHTSPEED headset</source>
             <translation>наушники PRO X 2 LIGHTSPEED</translation>
         </message>
@@ -251,10 +255,6 @@
         <message>
             <source>The headset does not answer. Plug it in again.</source>
             <translation>Наушники не отвечают. Переподключи их.</translation>
-        </message>
-        <message>
-            <source>The sidetone setting is out of range.</source>
-            <translation>Громкость своего голоса вне допустимых пределов.</translation>
         </message>
         <message>
             <source>The headset did not save the setting. Try again.</source>
@@ -388,18 +388,6 @@
     <context>
         <name>HeadsetTab</name>
         <message>
-            <source>Your own voice</source>
-            <translation>Свой голос в наушниках</translation>
-        </message>
-        <message>
-            <source>Sidetone: how loudly you hear yourself in the headset, 0 is off</source>
-            <translation>Sidetone: насколько громко ты слышишь себя, 0 — выключено</translation>
-        </message>
-        <message>
-            <source>If you hear nothing, start a program that uses the microphone.</source>
-            <translation>Если ничего не слышно, включи программу, которая использует микрофон.</translation>
-        </message>
-        <message>
             <source>There is no equalizer here: this headset keeps its settings, but the sound does not change.</source>
             <translation>Эквалайзера здесь нет: наушники сохраняют его настройки, но звук не меняется.</translation>
         </message>
@@ -442,6 +430,38 @@
         <message>
             <source>The equalizer runs inside the headset, so it works in every program.</source>
             <translation>Эквалайзер работает в самих наушниках, поэтому действует во всех программах.</translation>
+        </message>
+        <message>
+            <source>Microphone</source>
+            <translation>Микрофон</translation>
+        </message>
+        <message>
+            <source>Your own voice in the headset</source>
+            <translation>Свой голос в наушниках</translation>
+        </message>
+        <message>
+            <source>Sidetone: how loudly you hear yourself, 0 is off. If you hear nothing, start a program that uses the microphone.</source>
+            <translation>Sidetone: насколько громко ты слышишь себя, 0 — выключено. Если ничего не слышно, включи программу, которая использует микрофон.</translation>
+        </message>
+        <message>
+            <source>Noise reduction</source>
+            <translation>Шумоподавление</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Питание</translation>
+        </message>
+        <message>
+            <source>Turn the headset off when it is not used</source>
+            <translation>Выключать наушники, когда ими не пользуются</translation>
+        </message>
+        <message>
+            <source>after %1 min</source>
+            <translation>через %1 мин</translation>
+        </message>
+        <message>
+            <source>never</source>
+            <translation>никогда</translation>
         </message>
     </context>
     <context>

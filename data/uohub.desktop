@@ -8,6 +8,6 @@ Comment[ru]=DPI, кнопки и профили X2 SUPERSTRIKE, эквалайз
 Exec=uohub
 Icon=uohub
 Categories=Settings;HardwareSettings;
-Keywords=dpi;mouse;logitech;superstrike;rapid trigger;profile;headset;equalizer;sidetone;webcam;streamcam;
+Keywords=dpi;mouse;logitech;superstrike;rapid trigger;profile;headset;equalizer;sidetone;microphone;webcam;streamcam;
 Keywords[ru]=dpi;мышь;чувствительность;logitech;superstrike;rapid;профиль;наушники;эквалайзер;камера;
 StartupWMClass=uohub

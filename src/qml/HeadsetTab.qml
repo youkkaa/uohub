@@ -18,7 +18,7 @@ ColumnLayout {
     function setGains(g) { gains = g; timer.restart() }
     function flush() {
         if (timer.running) { timer.stop(); headset.setGains(gains) }
-        if (voiceTimer.running) { voiceTimer.stop(); headset.setSidetone(sidetone) }
+        if (voiceTimer.running) { voiceTimer.stop(); headset.setOption("sidetone", sidetone) }
     }
     function same(a, b) { return a.length === b.length && a.every((x, i) => x === b[i]) }
 
@@ -31,34 +31,7 @@ ColumnLayout {
         }
     }
     Timer { id: timer; interval: 250; onTriggered: tab.dragging ? restart() : headset.setGains(tab.gains) }
-    Timer { id: voiceTimer; interval: 250; onTriggered: voice.pressed ? restart() : headset.setSidetone(tab.sidetone) }
-
-    Kirigami.AbstractCard {
-        Layout.fillWidth: true
-        visible: headset.state.sidetone !== undefined
-        contentItem: ColumnLayout {
-            spacing: Kirigami.Units.largeSpacing
-            Kirigami.Heading { text: qsTr("Your own voice"); level: 2 }
-            QQC2.Label {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
-                text: qsTr("Sidetone: how loudly you hear yourself in the headset, 0 is off")
-            }
-            LevelRow {
-                id: voice
-                Layout.fillWidth: true
-                name: qsTr("Your own voice")
-                from: 0; to: 100
-                value: tab.sidetone
-                onEdited: v => { tab.sidetone = v; voiceTimer.restart() }
-            }
-        }
-    }
-    QQC2.Label {
-        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
-        visible: headset.state.sidetone !== undefined
-        text: qsTr("If you hear nothing, start a program that uses the microphone.") + "\n"
-            + qsTr("There is no equalizer here: this headset keeps its settings, but the sound does not change.")
-    }
+    Timer { id: voiceTimer; interval: 250; onTriggered: voice.pressed ? restart() : headset.setOption("sidetone", tab.sidetone) }
 
     Kirigami.AbstractCard {
         visible: tab.equalizer
@@ -156,5 +129,79 @@ ColumnLayout {
         Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
         visible: tab.equalizer
         text: qsTr("The equalizer runs inside the headset, so it works in every program.")
+    }
+
+    GridLayout {
+        Layout.fillWidth: true
+        columns: tab.wide ? 2 : 1
+        columnSpacing: Kirigami.Units.largeSpacing
+        rowSpacing: Kirigami.Units.largeSpacing
+
+        Kirigami.AbstractCard {
+            Layout.fillWidth: true; Layout.fillHeight: true
+            Layout.preferredWidth: 2
+            visible: headset.state.sidetone !== undefined
+            contentItem: ColumnLayout {
+                spacing: Kirigami.Units.largeSpacing
+                Kirigami.Heading { text: qsTr("Microphone"); level: 2 }
+                QQC2.Label { text: qsTr("Your own voice in the headset"); font.bold: true }
+                QQC2.Label {
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                    text: qsTr("Sidetone: how loudly you hear yourself, 0 is off. If you hear nothing, start a program that uses the microphone.")
+                }
+                LevelRow {
+                    id: voice
+                    Layout.fillWidth: true
+                    name: qsTr("Your own voice in the headset")
+                    from: 0; to: 100
+                    value: tab.sidetone
+                    onEdited: v => { tab.sidetone = v; voiceTimer.restart() }
+                }
+                Kirigami.Separator { Layout.fillWidth: true; visible: noise.visible }
+                QQC2.Switch {
+                    id: noise
+                    visible: headset.state.noise !== undefined
+                    text: qsTr("Noise reduction")
+                    checked: headset.state.noise === 1
+                    onToggled: {
+                        headset.setOption("noise", checked ? 1 : 0)
+                        checked = Qt.binding(() => headset.state.noise === 1)
+                    }
+                }
+            }
+        }
+        Kirigami.AbstractCard {
+            Layout.fillWidth: true; Layout.fillHeight: true
+            Layout.preferredWidth: 1
+            visible: headset.state.off !== undefined
+            contentItem: ColumnLayout {
+                spacing: Kirigami.Units.largeSpacing
+                Kirigami.Heading { text: qsTr("Power"); level: 2 }
+                QQC2.Label {
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                    text: qsTr("Turn the headset off when it is not used")
+                }
+                QQC2.ComboBox {
+                    id: off
+                    wheelEnabled: false          // scrolling the page must not change it
+                    readonly property int current: headset.state.off ?? 0
+                    readonly property var minutes: [...new Set([1, 2, 5, 10, 15, 30, 60, ...(current ? [current] : [])])].sort((a, b) => a - b).concat(0)
+                    Layout.fillWidth: true
+                    Accessible.name: qsTr("Turn the headset off when it is not used")
+                    model: minutes.map(m => m ? qsTr("after %1 min").arg(m) : qsTr("never"))
+                    currentIndex: minutes.indexOf(current)
+                    onActivated: i => {
+                        headset.setOption("off", minutes[i])
+                        currentIndex = Qt.binding(() => minutes.indexOf(current))
+                    }
+                }
+                Item { Layout.fillHeight: true }
+            }
+        }
+    }
+    QQC2.Label {
+        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+        visible: !tab.equalizer
+        text: qsTr("There is no equalizer here: this headset keeps its settings, but the sound does not change.")
     }
 }

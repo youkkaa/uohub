@@ -12,7 +12,7 @@ makedepends=(qt6-tools)
 optdepends=('layer-shell-qt: microphone icon on the screen' 'libpulse: microphone icon and the list of programs that use the microphone' 'pipewire-audio: microphone icon on the screen'
             'python-yaml: live next to Solaar' 'python-gobject: live next to Solaar')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('b5ad6da5032b6d1a2132ab7ea9ba8520e17c48e73ea119afb2c7cac73aa13917')
+sha256sums=('2de9180f63041cfa6efcc487c209b58d298fb761baeb3f5da7bdb1dc571028a7')
 
 build() { make -C "$pkgname-$pkgver"; }
 check() { make -C "$pkgname-$pkgver" check; }

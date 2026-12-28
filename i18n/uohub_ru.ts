@@ -500,8 +500,12 @@
             <translation>Отключить %1 от микрофона</translation>
         </message>
         <message>
-            <source>A disconnected program keeps running, but no longer hears this microphone until you choose it there again. Discord with Krisp noise suppression does not let go of the previous microphone by itself: disconnect it here, or turn Krisp off in Discord.</source>
-            <translation>Отключённая программа продолжает работать, но не слышит этот микрофон, пока ты не выберешь его в ней снова. Discord с шумоподавлением Krisp сам не отпускает прежний микрофон: отключи его здесь или выключи Krisp в Discord.</translation>
+            <source>A disconnected program keeps running, but no longer hears this microphone until you choose it there again.</source>
+            <translation>Отключённая программа продолжает работать, но не слышит этот микрофон, пока ты не выберешь его в ней снова.</translation>
+        </message>
+        <message>
+            <source>Vesktop may forget to close the previous microphone when you choose another one. While the icon is on, UOhub closes it.</source>
+            <translation>Vesktop может забыть закрыть прежний микрофон, когда ты выбираешь другой. Пока значок включён, UOhub закрывает его сам.</translation>
         </message>
         <message>
             <source>Power</source>

@@ -260,7 +260,12 @@ ColumnLayout {
                     QQC2.Label {
                         visible: micIcon.programs.length > 0
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
-                        text: qsTr("A disconnected program keeps running, but no longer hears this microphone until you choose it there again. Discord with Krisp noise suppression does not let go of the previous microphone by itself: disconnect it here, or turn Krisp off in Discord.")
+                        text: qsTr("A disconnected program keeps running, but no longer hears this microphone until you choose it there again.")
+                    }
+                    QQC2.Label {
+                        visible: micIcon.shown
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                        text: qsTr("Vesktop may forget to close the previous microphone when you choose another one. While the icon is on, UOhub closes it.")
                     }
                 }
             }

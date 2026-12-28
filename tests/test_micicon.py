@@ -59,6 +59,38 @@ class Examine(unittest.TestCase):
         self.assertEqual(name(), {"name": "?", "icon": "", "streams": []})
 
 
+class Forgotten(unittest.TestCase):
+    S = [source(1, "0x0aaa", "other"), source(), {"index": 9, "name": "screen-share", "properties": {}}]
+
+    def stream(self, id, target, on=None, name="vesktop", client="7"):
+        o = output({"other": 1, "headset": 5, "screen-share": 9}[on or target], name, id=id)
+        o["client"], o["properties"]["target.object"] = client, target
+        return o
+
+    def test_a_new_microphone_replaces_the_old_one(self):
+        a, b = self.stream(1, "other"), self.stream(2, "headset")
+        known, ids = I.forgotten(None, self.S, [a])
+        self.assertEqual((known, ids), ({101}, []))
+        self.assertEqual(I.forgotten(known, self.S, [b, a]), ({101, 102}, ["1"]))
+        self.assertEqual(I.forgotten({101, 102}, self.S, [a, b])[1], [])                    # no news: any of them may be in use
+        self.assertEqual(I.forgotten(None, self.S, [a, b])[1], [])                          # nor at the start
+
+    def test_moved_by_the_system(self):
+        a, b = self.stream(1, "other", on="headset"), self.stream(2, "headset")
+        self.assertEqual(I.forgotten({101}, self.S, [a, b])[1], ["1"])
+
+    def test_left_alone(self):
+        a = self.stream(1, "other")
+        for b in (self.stream(2, "other"), self.stream(2, "screen-share"), self.stream(2, "headset", client="8"), self.stream(2, "headset", name="obs")):
+            self.assertEqual(I.forgotten({101}, self.S, [a, b])[1], [])
+        self.assertEqual(I.forgotten({101}, self.S, [self.stream(1, "other", name="obs"), self.stream(2, "headset", name="obs")])[1], [])
+        # not connected to anything yet: counted when it is
+        late = dict(self.stream(2, "headset"), source=4294967295)
+        known, ids = I.forgotten({101}, self.S, [a, late])
+        self.assertEqual((known, ids), ({101}, []))
+        self.assertEqual(I.forgotten(known, self.S, [a, self.stream(2, "headset")])[1], ["1"])
+
+
 class Config(unittest.TestCase):
     def test_bad_files(self):
         with tempfile.TemporaryDirectory() as d:

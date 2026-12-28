@@ -17,6 +17,7 @@ SERVICE = "uohub-mic.service"
 CORNERS = ("top-left", "top-right", "bottom-left", "bottom-right")
 DEFAULT = {"corner": "top-right", "always": False}
 VENDOR, PRODUCT = "0x046d", "0x0af7"
+FORGETFUL = ("vesktop",)                       # programs that do not close the previous microphone, see forgotten()
 NODE = "uohub-mic"                              # the name of our own recording stream
 PIECE = 4800 * 4                                # 0.1 s: 48 kHz, one channel, 32-bit float
 PIECES = 3                                      # so many silent pieces in a row mean "muted"
@@ -86,6 +87,26 @@ def examine(sources, outputs):
     return s["name"], bool(s.get("mute")), sorted(programs.values(), key=lambda x: x["name"].lower())
 
 
+def forgotten(known, sources, outputs):
+    """(streams on real microphones, PipeWire ids of the recordings that a program forgot to close)
+
+    Discord with Krisp noise suppression leaves the previous microphone open when another one is chosen. Only a stream
+    that appeared since the last answer ("known", None at the start) proves that the older ones are left over:
+    without it the program may be using any of them."""
+    real = {s["index"] for s in sources if s.get("properties", {}).get("device.vendor.id") and not s["name"].endswith(".monitor")}
+    outputs = sorted((o for o in outputs if o.get("source") in real and "index" in o), key=lambda o: o["index"])
+    clients, ids = {}, []
+    for o in outputs:
+        if o.get("properties", {}).get("application.name") in FORGETFUL:
+            clients.setdefault(o.get("client"), []).append(o)
+    for streams in clients.values() if known is not None else ():
+        if streams[-1]["index"] not in known:
+            # what the program asked for, not where the stream is now: the system can move it to another microphone
+            chosen = [o["properties"].get("target.object") for o in streams]
+            ids += [o["properties"]["object.id"] for o, c in zip(streams, chosen) if c != chosen[-1] and "object.id" in o["properties"]]
+    return {o["index"] for o in outputs}, ids
+
+
 class Sound(QObject):
     """Follows the sound system: the headset microphone and the programs that use it."""
     changed = Signal()
@@ -93,6 +114,7 @@ class Sound(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.name, self.muted, self.programs = "", False, []
+        self.known, self.tidy = None, False              # tidy: close the microphones that a program forgot
         self.answers, self.children, self.stopped = {}, [], False
         self.timer = QTimer(self, singleShot=True, interval=150)
         self.timer.timeout.connect(self.ask)
@@ -142,7 +164,10 @@ class Sound(QObject):
                 answers[what] = []
             if len(answers) == 2 and (answers is self.answers or then):
                 self.name, self.muted, self.programs = examine(answers["sources"], answers["source-outputs"])
+                self.known, ids = forgotten(self.known, answers["sources"], answers["source-outputs"])
                 self.changed.emit()
+                if self.tidy:
+                    self.close(ids)
                 if then:
                     then()
         for what in ("sources", "source-outputs"):
@@ -153,9 +178,12 @@ class Sound(QObject):
         def close():                                    # with a fresh answer: the ids are used again later
             for one in self.programs:
                 if one["name"] == name:
-                    for stream in one["streams"]:
-                        self.run("pw-cli", ["destroy", stream], None, lambda _: self.timer.start())
+                    self.close(one["streams"])
         self.ask(close)
+
+    def close(self, ids):
+        for i in ids:
+            self.run("pw-cli", ["destroy", str(i)], None, lambda _: self.timer.start())
 
     def stop(self):
         self.stopped = True
@@ -177,6 +205,7 @@ class Microphone(QObject):
         self.watcher = QFileSystemWatcher([os.path.dirname(config)], self)
         self.watcher.directoryChanged.connect(self.reload)
         self.sound = Sound(self)
+        self.sound.tidy = True
         self.sound.changed.connect(self.listen)
         self.reload()
 

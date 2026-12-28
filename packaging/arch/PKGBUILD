@@ -7,12 +7,11 @@ pkgdesc="Settings for Logitech PRO X2 SUPERSTRIKE mouse, PRO X 2 LIGHTSPEED and 
 arch=(any)
 url="https://github.com/youkkaa/uohub"
 license=('GPL-3.0-or-later')
-depends=(python pyside6 kirigami qqc2-desktop-style hicolor-icon-theme)
+depends=(python pyside6 kirigami qqc2-desktop-style hicolor-icon-theme layer-shell-qt libpulse pipewire pipewire-audio)
 makedepends=(qt6-tools)
-optdepends=('layer-shell-qt: microphone icon on the screen' 'libpulse: microphone icon and the list of programs that use the microphone' 'pipewire-audio: microphone icon on the screen'
-            'python-yaml: live next to Solaar' 'python-gobject: live next to Solaar')
+optdepends=('python-yaml: live next to Solaar' 'python-gobject: live next to Solaar')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('2de9180f63041cfa6efcc487c209b58d298fb761baeb3f5da7bdb1dc571028a7')
+sha256sums=('87e997d92af87f714f124836c838886fda5d3d2b8f1c38d09460b25caca55df6')
 
 build() { make -C "$pkgname-$pkgver"; }
 check() { make -C "$pkgname-$pkgver" check; }

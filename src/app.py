@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 # Draw in the main thread: the preview is painted by Python, and a separate drawing thread could deadlock with it
 os.environ["QSG_RENDER_LOOP"] = "basic"
-from PySide6.QtCore import Property, QCoreApplication, QLocale, QObject, QStandardPaths, QTranslator, QUrl, Signal, Slot
+from PySide6.QtCore import Property, QCoreApplication, QFileSystemWatcher, QLocale, QObject, QStandardPaths, QTimer, QTranslator, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtWidgets import QApplication
@@ -272,9 +272,12 @@ class MicIcon(QObject):
         self._available, self._values = micicon.available(), micicon.load()
         self._shown, self._error = self._available and self.enabled(), ""
         self._done.connect(self._finish)
+        if self._shown:
+            self.pool.submit(self.refresh)
         self.sound, self._programs = None, []
 
     available = Property(bool, lambda s: s._available, constant=True)
+    listed = Property(bool, lambda s: micicon.tools(), constant=True)
     programs = Property("QVariantList", lambda s: s._programs, notify=programsChanged)
     shown = Property(bool, lambda s: s._shown, notify=changed)
     corner = Property(str, lambda s: s._values["corner"], notify=changed)
@@ -290,6 +293,15 @@ class MicIcon(QObject):
             return self.systemctl("is-enabled").returncode == 0
         except OSError:
             return False
+
+    def refresh(self):
+        """Versions before 0.4.1 do not notice an update: start the icon again if it is older than the installed file."""
+        try:
+            since = self.systemctl("show", "-p", "ActiveEnterTimestamp", "--timestamp=unix").stdout.strip().partition("=@")[2]
+            if since.isdigit() and int(since) < int(os.stat(micicon.__file__).st_ctime):
+                self.systemctl("try-restart")
+        except OSError:
+            pass
 
     @Slot(bool)
     def show(self, on):
@@ -439,6 +451,14 @@ def load(engine, mouse, headset, camera, access, report=None, mic_icon=None):
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "Main.qml")))
 
 
+def look_again(app, devices, path="/dev"):
+    """A device that was not found is looked for again when something is plugged in."""
+    pause = QTimer(app, singleShot=True, interval=1500)     # the access rights come a moment later
+    pause.timeout.connect(lambda: [d.refresh() for d in devices if d._error])
+    watcher = QFileSystemWatcher([path], app)
+    watcher.directoryChanged.connect(lambda _: pause.start())
+
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setApplicationName("uohub")
@@ -454,6 +474,7 @@ if __name__ == "__main__":
     mouse.refresh()
     headset.refresh()
     camera.refresh()
+    look_again(app, (mouse, headset, camera))
     code = app.exec()
     for d in (mouse, headset, camera):
         d.pool.shutdown(wait=True)              # let a running write finish when the window closes

@@ -225,7 +225,7 @@ ColumnLayout {
                 }
                 ColumnLayout {
                     id: users
-                    readonly property bool known: headset.model === "PRO X 2 LIGHTSPEED"
+                    readonly property bool known: micIcon.listed && headset.model === "PRO X 2 LIGHTSPEED"
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.largeSpacing
                     visible: known

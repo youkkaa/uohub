@@ -65,7 +65,7 @@ To remove the app: `sudo pacman -Rs uohub`. Settings stored in the mouse and the
 
 | What you see | What to do |
 |---|---|
-| The mouse or the headset is not found | Unplug its receiver or cable, plug it in again and press the refresh button at the top right. A sleeping mouse has to be moved first |
+| The mouse or the headset is not found | Unplug its receiver or cable and plug it in again: the app looks for it by itself. A sleeping mouse has to be moved first, then press the refresh button at the top right |
 | The camera is busy | Another program is using it: close it there, then turn the preview on again |
 | The camera picture looks wrong | On the Camera tab choose **Default** in the Mode list: it brings back the factory settings |
 | Something else | Menu at the top right, **Report or idea…**, or [tell us](https://github.com/youkkaa/uohub/issues/new/choose) |

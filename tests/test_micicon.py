@@ -91,6 +91,25 @@ class Forgotten(unittest.TestCase):
         self.assertEqual(I.forgotten(known, self.S, [a, self.stream(2, "headset")])[1], ["1"])
 
 
+class Desktop(unittest.TestCase):
+    def test_only_plasma_on_wayland(self):
+        right = lambda session, desktop: I.right_desktop({"XDG_SESSION_TYPE": session, "XDG_CURRENT_DESKTOP": desktop})
+        self.assertTrue(right("wayland", "KDE"))
+        self.assertFalse(right("x11", "KDE") or right("wayland", "ubuntu:GNOME") or I.right_desktop({}))
+
+    def test_an_update_is_noticed(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = d + "/a.py"
+            open(p, "w").close()
+            before = I.installed(p)
+            self.assertEqual(I.installed(p), before)
+            open(p + ".new", "w").close()
+            os.replace(p + ".new", p)
+            self.assertNotEqual(I.installed(p), before)
+            os.remove(p)
+            self.assertIsNone(I.installed(p))
+
+
 class Config(unittest.TestCase):
     def test_bad_files(self):
         with tempfile.TemporaryDirectory() as d:

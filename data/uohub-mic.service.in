@@ -9,6 +9,9 @@ StartLimitBurst=5
 ExecStart=/usr/bin/python3 -B @SHARE@/micicon.py
 Restart=on-failure
 RestartSec=3
+# the program was replaced by an update
+SuccessExitStatus=75
+RestartForceExitStatus=75
 
 [Install]
 WantedBy=graphical-session.target

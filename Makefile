@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 VERSION = $(shell sed -n 's/^VERSION = "\(.*\)"/\1/p' src/version.py)
 PREFIX ?= /usr
+SYSCONFDIR ?= /etc
 SHARE = $(PREFIX)/share/uohub
 LRELEASE ?= $(firstword $(wildcard /usr/lib/qt6/bin/lrelease /usr/lib64/qt6/bin/lrelease) lrelease)
 LUPDATE ?= $(firstword $(wildcard /usr/lib/qt6/bin/lupdate /usr/lib64/qt6/bin/lupdate) lupdate)
@@ -31,6 +32,8 @@ install: all
 	install -Dm644 data/70-uohub.rules $(DESTDIR)$(SHARE)/70-uohub.rules
 	install -Dm644 data/uohub.desktop $(DESTDIR)$(PREFIX)/share/applications/uohub.desktop
 	install -Dm644 data/uohub.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/uohub.svg
+	install -Dm644 data/uohub-symbolic.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/symbolic/apps/uohub-symbolic.svg
+	install -Dm644 data/uohub-tray.desktop $(DESTDIR)$(SYSCONFDIR)/xdg/autostart/uohub-tray.desktop
 	install -Dm644 data/io.github.youkkaa.uohub.metainfo.xml $(DESTDIR)$(PREFIX)/share/metainfo/io.github.youkkaa.uohub.metainfo.xml
 	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/licenses/uohub/LICENSE
 	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/lib/systemd/user

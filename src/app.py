@@ -6,18 +6,19 @@ from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 # Draw in the main thread: the preview is painted by Python, and a separate drawing thread could deadlock with it
 os.environ["QSG_RENDER_LOOP"] = "basic"
-from PySide6.QtCore import Property, QCoreApplication, QFileSystemWatcher, QLocale, QObject, QStandardPaths, QTimer, QTranslator, QUrl, Signal, Slot
-from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon
+from PySide6.QtCore import Property, QCoreApplication, QFileSystemWatcher, QObject, QProcess, QStandardPaths, QTimer, QUrl, Signal, Slot
+from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon, QWindow
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtWidgets import QApplication
 import access as access_rule
+import background
 import micicon
 import report as device_report
 import solaar_sync
 from camera import Camera
 from headset import MODELS
 from hid import AccessDenied, DeviceError
-from i18n import translate
+from i18n import install_translation, translate
 from mouse import Mouse, snap_dpi
 from preview import CameraView
 from version import HOME, SUPPORT, VERSION
@@ -355,6 +356,37 @@ class MicIcon(QObject):
             self.sound.disconnect_program(name)
 
 
+class Background(QObject):
+    """The two switches in the menu: the icon in the tray and the start with the system."""
+    changed = Signal()
+
+    available = Property(bool, lambda s: background.plasma(), constant=True)
+    canStart = Property(bool, lambda s: background.can_autostart(), constant=True)
+    tray = Property(bool, lambda s: background.keep_in_tray(), notify=changed)
+    start = Property(bool, lambda s: background.autostart(), notify=changed)
+
+    def _do(self, work):
+        try:
+            work()
+        except OSError:
+            traceback.print_exc()                       # the switch goes back by itself
+        self.changed.emit()
+
+    @Slot(bool)
+    def setTray(self, on):
+        def work():
+            background.save_keep_in_tray(on)
+            if not on:
+                background.tell("tray", "quit")
+            elif not background.tell("tray"):
+                QProcess.startDetached(sys.executable, ["-B", os.path.join(HERE, "tray.py"), "--tray"])
+        self._do(work)
+
+    @Slot(bool)
+    def setStart(self, on):
+        self._do(lambda: background.set_autostart(on))
+
+
 class Report(QObject):
     """The text for the author: collected in the background, shown, and only then copied or saved by the user."""
     changed = Signal()
@@ -428,15 +460,6 @@ class Report(QObject):
         QDesktopServices.openUrl(QUrl({"home": HOME, "support": SUPPORT}.get(page) or f"{HOME}/issues/new?template={page}.yml"))
 
 
-def install_translation(app):
-    """The language of the system; English when there is no translation."""
-    translator = QTranslator(app)
-    for folder in (os.path.join(HERE, "i18n"), os.path.join(HERE, "..", "i18n")):
-        if translator.load(QLocale(), "uohub", "_", folder):
-            app.installTranslator(translator)
-            return
-
-
 def load(engine, mouse, headset, camera, access, report=None, mic_icon=None):
     qmlRegisterType(CameraView, "UOhub", 1, 0, "CameraView")
     access.granted.connect(mouse.refresh)
@@ -444,6 +467,8 @@ def load(engine, mouse, headset, camera, access, report=None, mic_icon=None):
     engine.rootContext().setContextProperty("report", report or Report(engine))
     engine.mic_icon = mic_icon or MicIcon()
     engine.rootContext().setContextProperty("micIcon", engine.mic_icon)
+    engine.tray_icon = Background()
+    engine.rootContext().setContextProperty("trayIcon", engine.tray_icon)
     engine.rootContext().setContextProperty("access", access)
     engine.rootContext().setContextProperty("camera", camera)
     engine.rootContext().setContextProperty("mouse", mouse)
@@ -466,16 +491,38 @@ if __name__ == "__main__":
     app.setApplicationDisplayName(translate("App", "UOhub"))
     app.setDesktopFileName("uohub")
     app.setWindowIcon(QIcon.fromTheme("uohub", QIcon.fromTheme("input-mouse")))
+    # the window may be open already: show it; if it is just closing, wait for its last write
+    while True:
+        only = background.Only("window", app)
+        if only.first:
+            break
+        if background.tell("window", "show " + os.environ.get("XDG_ACTIVATION_TOKEN", "")):
+            sys.exit(0)
+        time.sleep(0.1)
     mouse, headset, camera, access = MouseDevice(), HeadsetDevice(), CameraDevice(), Access()
     engine = QQmlApplicationEngine()
     load(engine, mouse, headset, camera, access)
     if not engine.rootObjects():
         sys.exit(1)
+    window = engine.rootObjects()[0]
+
+    def heard(text):
+        if text == "quit":
+            window.close()
+        elif text.startswith("show"):
+            if text[5:]:
+                os.environ["XDG_ACTIVATION_TOKEN"] = text[5:]       # without it Wayland does not let a window come forward
+            if window.visibility() == QWindow.Visibility.Minimized:
+                window.showNormal()
+            window.raise_()
+            window.requestActivate()
+    only.heard.connect(heard)
     mouse.refresh()
     headset.refresh()
     camera.refresh()
     look_again(app, (mouse, headset, camera))
     code = app.exec()
+    only.deaf()
     for d in (mouse, headset, camera):
         d.pool.shutdown(wait=True)              # let a running write finish when the window closes
     del engine

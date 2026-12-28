@@ -97,18 +97,6 @@ class Desktop(unittest.TestCase):
         self.assertTrue(right("wayland", "KDE"))
         self.assertFalse(right("x11", "KDE") or right("wayland", "ubuntu:GNOME") or I.right_desktop({}))
 
-    def test_an_update_is_noticed(self):
-        with tempfile.TemporaryDirectory() as d:
-            p = d + "/a.py"
-            open(p, "w").close()
-            before = I.installed(p)
-            self.assertEqual(I.installed(p), before)
-            open(p + ".new", "w").close()
-            os.replace(p + ".new", p)
-            self.assertNotEqual(I.installed(p), before)
-            os.remove(p)
-            self.assertIsNone(I.installed(p))
-
 
 class Config(unittest.TestCase):
     def test_bad_files(self):

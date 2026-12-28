@@ -571,6 +571,14 @@
             <translation>Наушники</translation>
         </message>
         <message>
+            <source>Always keep in the tray</source>
+            <translation>Всегда держать в трее</translation>
+        </message>
+        <message>
+            <source>Start with the system</source>
+            <translation>Запускать вместе с системой</translation>
+        </message>
+        <message>
             <source>The app needs permission to talk to your Logitech devices. Press the button and enter your password, this is done only once.</source>
             <translation>Программе нужно разрешение на доступ к твоим устройствам Logitech. Нажми кнопку и введи пароль, это делается один раз.</translation>
         </message>
@@ -873,6 +881,17 @@
         <message>
             <source>There are no serial numbers or passwords in it. If a wireless device is asleep, move it and open this window again.</source>
             <translation>В отчёте нет серийных номеров и паролей. Если беспроводное устройство спит, подвигай его и открой это окно снова.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Tray</name>
+        <message>
+            <source>Open UOhub</source>
+            <translation>Открыть UOhub</translation>
+        </message>
+        <message>
+            <source>Quit</source>
+            <translation>Выйти</translation>
         </message>
     </context>
 </TS>

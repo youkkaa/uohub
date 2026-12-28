@@ -10,6 +10,7 @@ another program uses the microphone.
 import array, json, os, shutil, sys
 os.environ["QSG_RENDER_LOOP"] = "basic"
 from PySide6.QtCore import Property, QFileSystemWatcher, QLibraryInfo, QObject, QProcess, QProcessEnvironment, QTimer, QUrl, Signal
+from background import follow_updates, plasma
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.expanduser("~/.config/uohub/mic.json")
@@ -48,7 +49,7 @@ def tools():
 
 def right_desktop(env=os.environ):
     """Only Plasma on Wayland: elsewhere the icon would be an ordinary window in the way."""
-    return env.get("XDG_SESSION_TYPE") == "wayland" and "KDE" in env.get("XDG_CURRENT_DESKTOP", "").split(":")
+    return env.get("XDG_SESSION_TYPE") == "wayland" and plasma(env)
 
 
 def available():
@@ -266,15 +267,6 @@ class Microphone(QObject):
             "--raw", "--rate", "48000", "--channels", "1", "--format", "f32", "-"], read, done)
 
 
-def installed(path=os.path.abspath(__file__)):
-    """Changes when an update replaces this file, None when the app is removed."""
-    try:
-        s = os.stat(path)
-        return s.st_ino, s.st_ctime_ns
-    except OSError:
-        return None
-
-
 if __name__ == "__main__":
     import signal
     from PySide6.QtGui import QGuiApplication
@@ -283,22 +275,14 @@ if __name__ == "__main__":
     if not right_desktop():                     # the service starts in every session of this user
         sys.exit(0)
     os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
-    version = installed()
     app = QGuiApplication(sys.argv)
     app.setApplicationName("uohub-mic")
     app.setQuitOnLastWindowClosed(False)
     microphone, engine = Microphone(), QQmlApplicationEngine()
     engine.rootContext().setContextProperty("microphone", microphone)
     engine.load(QUrl.fromLocalFile(os.path.join(HERE, "qml", "MicIcon.qml")))
-
     # after an update the service starts again with the new version, after a removal it ends
-    def check():
-        if installed() != version:
-            app.exit(UPDATED if installed() else 0)
-    pause = QTimer(singleShot=True, interval=3000)  # let the update finish
-    pause.timeout.connect(check)
-    files = QFileSystemWatcher([HERE])
-    files.directoryChanged.connect(lambda _: pause.start())
+    follow_updates(app, os.path.abspath(__file__), lambda still_there: app.exit(UPDATED if still_there else 0))
     code = app.exec() if engine.rootObjects() else 1
     microphone.sound.stop()
     del engine

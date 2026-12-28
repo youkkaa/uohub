@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=UOhub
+Comment=The icon in the system tray
+Comment[ru]=Значок в системном трее
+Exec=uohub --tray
+TryExec=uohub
+Icon=uohub
+OnlyShowIn=KDE;
+NoDisplay=true

@@ -10,7 +10,9 @@ A small Linux app for Logitech devices, no G HUB needed:
 Mouse and headset settings are written to the devices themselves, so they work in every program and after a reboot.
 The mute button on the PRO X 2 LIGHTSPEED is known only to the headset, so the app can show a small microphone icon in a corner of the screen (Headset tab, off by default, KDE Plasma on Wayland). The same tab lists the programs that use this microphone and can disconnect them. Vesktop (Discord) with Krisp noise suppression does not close the previous microphone when you choose another one; while the icon is on, UOhub closes it.
 To know the state it checks whether the microphone gives complete silence; the sound is not saved or sent anywhere.
-A webcam forgets its settings when unplugged, so the installed app puts them back when the camera connects. Nothing stays running in the background unless you turn the microphone icon on.
+In KDE Plasma the app starts with the system and waits in the tray: click the icon to open the window. Closing the window frees its memory, only the small tray icon stays. The menu at the top right has two switches for this: **Always keep in the tray** and **Start with the system**.
+
+A webcam forgets its settings when unplugged, so the installed app puts them back when the camera connects.
 Resolution and frame rate apply to the preview only: on Linux every program picks its own.
 The interface is in English and Russian.
 
@@ -72,7 +74,7 @@ To remove the app: `sudo pacman -Rs uohub`. Settings stored in the mouse and the
 
 ## Development
 
-    make run            # start from the source folder: needs Python 3, PySide6, Kirigami, qqc2-desktop-style
+    make run            # the window without the tray icon, from the source folder: needs Python 3, PySide6, Kirigami, qqc2-desktop-style
     make check          # tests, no devices needed
     make translations   # collect new texts into i18n/*.ts
 

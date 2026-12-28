@@ -49,6 +49,18 @@ Kirigami.ApplicationWindow {
             Kirigami.Action {
                 text: qsTr("Menu"); icon.name: "application-menu"
                 displayHint: Kirigami.DisplayHint.IconOnly
+                Kirigami.Action {
+                    text: qsTr("Always keep in the tray"); visible: trayIcon.available
+                    checkable: true; checked: trayIcon.tray
+                    onTriggered: { trayIcon.setTray(checked); checked = Qt.binding(() => trayIcon.tray) }
+                }
+                Kirigami.Action {
+                    text: qsTr("Start with the system"); visible: trayIcon.available && trayIcon.canStart
+                    enabled: trayIcon.tray            // it starts in the tray
+                    checkable: true; checked: trayIcon.tray && trayIcon.start
+                    onTriggered: { trayIcon.setStart(checked); checked = Qt.binding(() => trayIcon.tray && trayIcon.start) }
+                }
+                Kirigami.Action { separator: true; visible: trayIcon.available }
                 Kirigami.Action { text: qsTr("Report or idea…"); icon.name: "tools-report-bug"; onTriggered: reportDialog.open() }
                 Kirigami.Action { text: qsTr("Project page"); icon.name: "internet-services"; onTriggered: report.open("home") }
                 Kirigami.Action { text: qsTr("Support the author"); icon.name: "help-donate"; visible: report.support; onTriggered: report.open("support") }

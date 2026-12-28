@@ -9,10 +9,10 @@ url="https://github.com/youkkaa/uohub"
 license=('GPL-3.0-or-later')
 depends=(python pyside6 kirigami qqc2-desktop-style hicolor-icon-theme)
 makedepends=(qt6-tools)
-optdepends=('layer-shell-qt: microphone icon on the screen' 'libpulse: microphone icon on the screen' 'pipewire-audio: microphone icon on the screen'
+optdepends=('layer-shell-qt: microphone icon on the screen' 'libpulse: microphone icon and the list of programs that use the microphone' 'pipewire-audio: microphone icon on the screen'
             'python-yaml: live next to Solaar' 'python-gobject: live next to Solaar')
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('57f3ab1cac1bd42522a466fc0ec431d7ebcd43fb03b5130854ab66fa89616e7c')
+sha256sums=('b5ad6da5032b6d1a2132ab7ea9ba8520e17c48e73ea119afb2c7cac73aa13917')
 
 build() { make -C "$pkgname-$pkgver"; }
 check() { make -C "$pkgname-$pkgver" check; }

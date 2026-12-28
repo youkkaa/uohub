@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 # Draw in the main thread: the preview is painted by Python, and a separate drawing thread could deadlock with it
 os.environ["QSG_RENDER_LOOP"] = "basic"
-from PySide6.QtCore import Property, QLocale, QObject, QStandardPaths, QTranslator, QUrl, Signal, Slot
+from PySide6.QtCore import Property, QCoreApplication, QLocale, QObject, QStandardPaths, QTranslator, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
 from PySide6.QtWidgets import QApplication
@@ -260,8 +260,10 @@ class Access(QObject):
 
 
 class MicIcon(QObject):
-    """The icon in a corner of the screen: a user service that is switched on and off here."""
+    """The icon in a corner of the screen: a user service that is switched on and off here.
+    And the list of programs that use the microphone of the headset."""
     changed = Signal()
+    programsChanged = Signal()
     _done = Signal(bool, str)
 
     def __init__(self):
@@ -270,8 +272,10 @@ class MicIcon(QObject):
         self._available, self._values = micicon.available(), micicon.load()
         self._shown, self._error = self._available and self.enabled(), ""
         self._done.connect(self._finish)
+        self.sound, self._programs = None, []
 
     available = Property(bool, lambda s: s._available, constant=True)
+    programs = Property("QVariantList", lambda s: s._programs, notify=programsChanged)
     shown = Property(bool, lambda s: s._shown, notify=changed)
     corner = Property(str, lambda s: s._values["corner"], notify=changed)
     always = Property(bool, lambda s: s._values["always"], notify=changed)
@@ -319,6 +323,24 @@ class MicIcon(QObject):
     @Slot(bool)
     def setAlways(self, always):
         self._set(always=always)
+
+    @Slot()
+    def watch(self):
+        """The list of programs is needed only when the headset is on the screen."""
+        if not self.sound:
+            self.sound = micicon.Sound(self)
+            self.sound.changed.connect(self._heard)
+            QCoreApplication.instance().aboutToQuit.connect(self.sound.stop)
+
+    def _heard(self):
+        if self.sound.programs != self._programs:       # not a new list for every sound event
+            self._programs = self.sound.programs
+            self.programsChanged.emit()
+
+    @Slot(str)
+    def disconnectProgram(self, name):
+        if self.sound:
+            self.sound.disconnect_program(name)
 
 
 class Report(QObject):

@@ -8,7 +8,7 @@ A small Linux app for Logitech devices, no G HUB needed:
 - **Webcams** (tested with StreamCam): live preview with a choice of resolution and frame rate, zoom and position, focus, exposure, color, anti-flicker and your own modes.
 
 Mouse and headset settings are written to the devices themselves, so they work in every program and after a reboot.
-The mute button on the PRO X 2 LIGHTSPEED is known only to the headset, so the app can show a small microphone icon in a corner of the screen (Headset tab, off by default, KDE Plasma on Wayland).
+The mute button on the PRO X 2 LIGHTSPEED is known only to the headset, so the app can show a small microphone icon in a corner of the screen (Headset tab, off by default, KDE Plasma on Wayland). The same tab lists the programs that use this microphone and can disconnect them.
 To know the state it checks whether the microphone gives complete silence; the sound is not saved or sent anywhere.
 A webcam forgets its settings when unplugged, so the installed app puts them back when the camera connects. Nothing stays running in the background unless you turn the microphone icon on.
 Resolution and frame rate apply to the preview only: on Linux every program picks its own.

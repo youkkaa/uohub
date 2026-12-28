@@ -65,53 +65,42 @@ class Detector:
 
 
 def examine(sources, outputs):
-    """(name of the headset microphone or "", muted in the system, used by another program) from the answers of pactl"""
-    real = {s["index"] for s in sources if s.get("properties", {}).get("device.vendor.id") and not s["name"].endswith(".monitor")}
-    current = {}
-    for o in sorted(outputs, key=lambda o: o.get("index", 0)):
-        p = o.get("properties", {})
-        if o.get("source") in real and not o.get("corked") and p.get("node.name") != NODE:
-            # Discord in a browser engine often does not let go of the previous microphone after a switch:
-            # of all its microphones only the one opened last counts. Other programs may really use several.
-            browser = p.get("media.name") == "RecordStream" and o.get("client") is not None
-            current[("client", o["client"]) if browser else ("stream", o.get("index"))] = o["source"]
+    """(name of the headset microphone or "", muted in the system, programs that use it) from the answers of pactl.
+    A program is {"name", "icon", "streams"}, streams are the PipeWire ids of its recordings."""
     for s in sources:
         p = s.get("properties", {})
         if (p.get("device.vendor.id"), p.get("device.product.id")) == (VENDOR, PRODUCT) and not s["name"].endswith(".monitor"):
-            return s["name"], bool(s.get("mute")), s["index"] in current.values()
-    return "", False, False
+            break
+    else:
+        return "", False, []
+    programs = {}
+    for o in outputs:
+        p = o.get("properties", {})
+        # not our own recording, and not the level meter of the sound settings
+        if o.get("source") != s["index"] or o.get("corked") or p.get("node.name") == NODE or p.get("resample.peaks") == "true":
+            continue
+        name = p.get("application.name") or p.get("application.process.binary") or p.get("node.name") or "?"
+        one = programs.setdefault(name, {"name": name, "icon": p.get("application.icon_name", ""), "streams": []})
+        if str(p.get("object.id", "")).isdigit():
+            one["streams"].append(str(p["object.id"]))
+    return s["name"], bool(s.get("mute")), sorted(programs.values(), key=lambda x: x["name"].lower())
 
 
-class Microphone(QObject):
+class Sound(QObject):
+    """Follows the sound system: the headset microphone and the programs that use it."""
     changed = Signal()
 
-    def __init__(self, config=CONFIG):
-        super().__init__()
-        self.config = config
-        self._corner, self.always = "", False
-        self.name, self.muted, self.used = "", False, False
-        self.detector, self.recorder, self.recording = Detector(), None, ""
-        self.answers = {}
-        self.ask_timer = QTimer(self, singleShot=True, interval=150)
-        self.ask_timer.timeout.connect(self.ask)
-        self.retry = QTimer(self, singleShot=True, interval=2000)
-        self.retry.timeout.connect(self.listen)
-        self.watcher = QFileSystemWatcher([os.path.dirname(config)], self)
-        self.watcher.directoryChanged.connect(self.reload)
-        self.reload()
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.name, self.muted, self.programs = "", False, []
+        self.answers, self.children, self.stopped = {}, [], False
+        self.timer = QTimer(self, singleShot=True, interval=150)
+        self.timer.timeout.connect(self.ask)
         self.follow()
-
-    corner = Property(str, lambda s: s._corner, notify=changed)
-    shown = Property(bool, lambda s: bool(s.name) and (s.used or s.always) and (s.muted or s.detector.live is not None), notify=changed)
-    live = Property(bool, lambda s: not s.muted and s.detector.live is True, notify=changed)
-
-    def reload(self, *_):
-        c = load(self.config)
-        self._corner, self.always = c["corner"], c["always"]
-        self.listen()
 
     def run(self, program, args, read=None, done=None):
         p = QProcess(self)
+        self.children.append(p)
         env = QProcessEnvironment.systemEnvironment()
         env.insert("LC_ALL", "C")
         p.setProcessEnvironment(env)
@@ -123,6 +112,7 @@ class Microphone(QObject):
         def end(*_):                            # a program that could not start does not send "finished"
             if not finished[0] and p.state() == QProcess.ProcessState.NotRunning:
                 finished[0] = True
+                self.children.remove(p)
                 if done:
                     done(p)
                 p.deleteLater()
@@ -131,32 +121,78 @@ class Microphone(QObject):
         p.start(program, args)
         return p
 
-    # --- what the sound system says ---
     def follow(self):
-        self.ask_timer.start()
+        if self.stopped:
+            return
+        self.timer.start()
+        QTimer.singleShot(2000, self, self.ask)         # in case something changed before pactl began to listen
         self.run("pactl", ["subscribe"], self.heard, lambda _: QTimer.singleShot(3000, self, self.follow))
 
     def heard(self, data):
-        if any(k in data for k in (b"on source", b"on server", b"on card")) and not self.ask_timer.isActive():
-            self.ask_timer.start()
+        if any(k in data for k in (b"on source", b"on server", b"on card")) and not self.timer.isActive():
+            self.timer.start()
 
-    def ask(self):
-        self.answers = {}
+    def ask(self, then=None):
+        answers = self.answers = {}
+
+        def done(what, p):
+            try:
+                answers[what] = json.loads(bytes(p.readAllStandardOutput().data()) or b"[]")
+            except ValueError:
+                answers[what] = []
+            if len(answers) == 2 and (answers is self.answers or then):
+                self.name, self.muted, self.programs = examine(answers["sources"], answers["source-outputs"])
+                self.changed.emit()
+                if then:
+                    then()
         for what in ("sources", "source-outputs"):
-            self.run("pactl", ["-f", "json", "list", what], None, lambda p, what=what: self.answer(what, p))
+            self.run("pactl", ["-f", "json", "list", what], None, lambda p, what=what: done(what, p))
 
-    def answer(self, what, p):
-        try:
-            self.answers[what] = json.loads(bytes(p.readAllStandardOutput().data()) or b"[]")
-        except ValueError:
-            self.answers[what] = []
-        if len(self.answers) == 2:
-            self.name, self.muted, self.used = examine(self.answers["sources"], self.answers["source-outputs"])
-            self.listen()
+    def disconnect_program(self, name):
+        """Close the recordings of one program from the headset microphone. The program keeps running."""
+        def close():                                    # with a fresh answer: the ids are used again later
+            for one in self.programs:
+                if one["name"] == name:
+                    for stream in one["streams"]:
+                        self.run("pw-cli", ["destroy", stream], None, lambda _: self.timer.start())
+        self.ask(close)
+
+    def stop(self):
+        self.stopped = True
+        for p in list(self.children):
+            p.kill()
+            p.waitForFinished(500)
+
+
+class Microphone(QObject):
+    changed = Signal()
+
+    def __init__(self, config=CONFIG):
+        super().__init__()
+        self.config = config
+        self._corner, self.always = "", False
+        self.detector, self.recorder, self.recording = Detector(), None, ""
+        self.retry = QTimer(self, singleShot=True, interval=2000)
+        self.retry.timeout.connect(self.listen)
+        self.watcher = QFileSystemWatcher([os.path.dirname(config)], self)
+        self.watcher.directoryChanged.connect(self.reload)
+        self.sound = Sound(self)
+        self.sound.changed.connect(self.listen)
+        self.reload()
+
+    corner = Property(str, lambda s: s._corner, notify=changed)
+    shown = Property(bool, lambda s: bool(s.sound.name) and bool(s.sound.programs or s.always) and (s.sound.muted or s.detector.live is not None), notify=changed)
+    live = Property(bool, lambda s: not s.sound.muted and s.detector.live is True, notify=changed)
+
+    def reload(self, *_):
+        c = load(self.config)
+        self._corner, self.always = c["corner"], c["always"]
+        self.listen()
 
     # --- the samples ---
     def listen(self):
-        want = self.name if self.name and (self.used or self.always) and not self.muted else ""
+        s = self.sound
+        want = s.name if (s.programs or self.always) and not s.muted else ""
         if want != self.recording:
             self.recording = want
             if self.recorder:
@@ -184,7 +220,7 @@ class Microphone(QObject):
             self.changed.emit()
         name = self.recording
         # never move to another microphone when this one is gone
-        self.recorder = self.run("pw-record", ["--target", name, "-P", json.dumps({
+        self.recorder = self.sound.run("pw-record", ["--target", name, "-P", json.dumps({
             "node.name": NODE, "media.name": "Microphone icon", "application.name": "UOhub",
             "node.dont-reconnect": True, "node.dont-fallback": True, "node.dont-move": True}),
             "--raw", "--rate", "48000", "--channels", "1", "--format", "f32", "-"], read, done)

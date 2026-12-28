@@ -10,8 +10,9 @@ def source(index=5, product=I.PRODUCT, name="headset", mute=False):
     return {"index": index, "name": name, "mute": mute, "properties": {"device.vendor.id": I.VENDOR, "device.product.id": product}}
 
 
-def output(source, name="Discord", corked=False, index=1, client="7", media="RecordStream"):
-    return {"index": index, "client": client, "source": source, "corked": corked, "properties": {"node.name": name, "media.name": media}}
+def output(source, name="Discord", corked=False, id=1, meter=False):
+    p = {"node.name": name, "application.name": name, "object.id": str(id), **({"resample.peaks": "true"} if meter else {})}
+    return {"index": id + 100, "source": source, "corked": corked, "properties": p}
 
 
 class Detect(unittest.TestCase):
@@ -36,21 +37,26 @@ class Detect(unittest.TestCase):
 class Examine(unittest.TestCase):
     def test_who_uses_it(self):
         s = [source(1, "0x0aaa", "other"), source(4, name="x.monitor"), source()]
-        self.assertEqual(I.examine(s, []), ("headset", False, False))
-        self.assertEqual(I.examine(s, [output(1), output(5, corked=True), output(5, I.NODE)]), ("headset", False, False))
-        self.assertEqual(I.examine(s, [output(5)]), ("headset", False, True))
-        self.assertEqual(I.examine([source(mute=True)], []), ("headset", True, False))
-        self.assertEqual(I.examine(s[:2], [output(1)]), ("", False, False))
+        names = lambda *o: [p["name"] for p in I.examine(s, list(o))[2]]
+        self.assertEqual(I.examine(s, []), ("headset", False, []))
+        self.assertEqual(names(output(1), output(5, corked=True), output(5, I.NODE), output(5, meter=True)), [])
+        self.assertEqual(names(output(5)), ["Discord"])
+        self.assertEqual(I.examine([source(mute=True)], []), ("headset", True, []))
+        self.assertEqual(I.examine(s[:2], [output(1)]), ("", False, []))
+        # any program counts, also one that opened another microphone later
+        self.assertEqual(names(output(5, id=1), output(1, id=2)), ["Discord"])
+        self.assertEqual(names(output(5, "obs"), output(5)), ["Discord", "obs"])
 
-    def test_browser_keeps_the_old_microphone(self):
-        s = [source(1, "0x0aaa", "other"), source(), {"index": 9, "name": "screen-share", "properties": {}}]
-        used = lambda *o: I.examine(s, list(o))[2]
-        self.assertTrue(used(output(1, index=10), output(5, index=11)))
-        self.assertFalse(used(output(5, index=10), output(1, index=11)))
-        self.assertFalse(used(output(1, index=11), output(5, index=10)))                    # the order of the list does not matter
-        self.assertTrue(used(output(5, index=10), output(9, index=11)))                     # the sound of a shared screen is not a microphone
-        self.assertTrue(used(output(5, index=10), output(1, index=11, client="8")))         # another program
-        self.assertTrue(used(output(5, index=10, media="OBS"), output(1, index=11, media="OBS")))
+    def test_streams_of_a_program(self):
+        s = [source(1, "0x0aaa", "other"), source()]
+        programs = I.examine(s, [output(5, id=11), output(1, id=12), output(5, id=13), output(5, "obs", id=14)])[2]
+        self.assertEqual([p["streams"] for p in programs], [["11", "13"], ["14"]])      # never the one on another microphone
+
+    def test_names(self):
+        def name(**p):
+            return I.examine([source()], [{"index": 1, "source": 5, "corked": False, "properties": p}])[2][0]
+        self.assertEqual(name(**{"application.process.binary": "arecord", "node.name": "alsa"})["name"], "arecord")
+        self.assertEqual(name(), {"name": "?", "icon": "", "streams": []})
 
 
 class Config(unittest.TestCase):

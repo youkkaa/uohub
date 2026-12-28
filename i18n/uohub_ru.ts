@@ -456,10 +456,6 @@
             <translation>Маленький значок в углу экрана, поверх всех окон. Перечёркнут — микрофон выключен кнопкой на наушниках или в системе. Появляется, пока микрофоном пользуется какая-то программа.</translation>
         </message>
         <message>
-            <source>If you switch between microphones, choose Default as the input device in Discord and switch the microphone in the system sound settings. Otherwise Discord may keep the old microphone open, and the icon stays.</source>
-            <translation>Если переключаешься между микрофонами, выбери в Discord устройство ввода «Default», а сам микрофон меняй в настройках звука системы. Иначе Discord может не отпустить старый микрофон, и значок останется.</translation>
-        </message>
-        <message>
             <source>Corner</source>
             <translation>Угол</translation>
         </message>
@@ -486,6 +482,26 @@
         <message>
             <source>The microphone stays switched on for this, so the headset battery may run down faster and the headset may not turn itself off.</source>
             <translation>Для этого микрофон всё время включён, поэтому наушники могут быстрее разряжаться и не выключаться сами.</translation>
+        </message>
+        <message>
+            <source>Programs that use this microphone</source>
+            <translation>Какие программы используют этот микрофон</translation>
+        </message>
+        <message>
+            <source>No program uses it now.</source>
+            <translation>Сейчас его не использует ни одна программа.</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>Отключить</translation>
+        </message>
+        <message>
+            <source>Disconnect %1 from the microphone</source>
+            <translation>Отключить %1 от микрофона</translation>
+        </message>
+        <message>
+            <source>A disconnected program keeps running, but no longer hears this microphone until you choose it there again. Discord with Krisp noise suppression does not let go of the previous microphone by itself: disconnect it here, or turn Krisp off in Discord.</source>
+            <translation>Отключённая программа продолжает работать, но не слышит этот микрофон, пока ты не выберешь его в ней снова. Discord с шумоподавлением Krisp сам не отпускает прежний микрофон: отключи его здесь или выключи Krisp в Discord.</translation>
         </message>
         <message>
             <source>Power</source>

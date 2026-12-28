@@ -186,11 +186,6 @@ ColumnLayout {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
                         text: qsTr("A small icon in a corner, over all windows. Crossed out: the microphone is off, by the button on the headset or in the system. It appears while a program uses the microphone.")
                     }
-                    QQC2.Label {
-                        visible: micIcon.shown && !micIcon.always
-                        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
-                        text: qsTr("If you switch between microphones, choose Default as the input device in Discord and switch the microphone in the system sound settings. Otherwise Discord may keep the old microphone open, and the icon stays.")
-                    }
                     RowLayout {
                         visible: micIcon.shown
                         QQC2.Label { text: qsTr("Corner") }
@@ -226,6 +221,46 @@ ColumnLayout {
                         visible: micIcon.error !== ""
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Kirigami.Theme.negativeTextColor
                         text: micIcon.error
+                    }
+                }
+                ColumnLayout {
+                    id: users
+                    readonly property bool known: headset.model === "PRO X 2 LIGHTSPEED"
+                    Layout.fillWidth: true
+                    spacing: Kirigami.Units.largeSpacing
+                    visible: known
+                    onKnownChanged: if (known) micIcon.watch()
+                    Component.onCompleted: if (known) micIcon.watch()
+                    Kirigami.Separator { Layout.fillWidth: true }
+                    QQC2.Label { text: qsTr("Programs that use this microphone"); font.bold: true }
+                    QQC2.Label {
+                        visible: micIcon.programs.length === 0
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                        text: qsTr("No program uses it now.")
+                    }
+                    Repeater {
+                        model: micIcon.programs
+                        RowLayout {
+                            id: user
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Kirigami.Icon {
+                                source: user.modelData.icon; fallback: "audio-input-microphone"
+                                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                                Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                            }
+                            QQC2.Label { text: user.modelData.name; textFormat: Text.PlainText; elide: Text.ElideRight; Layout.fillWidth: true }
+                            QQC2.Button {
+                                text: qsTr("Disconnect"); icon.name: "network-disconnect"
+                                Accessible.name: qsTr("Disconnect %1 from the microphone").arg(user.modelData.name)
+                                onClicked: micIcon.disconnectProgram(user.modelData.name)
+                            }
+                        }
+                    }
+                    QQC2.Label {
+                        visible: micIcon.programs.length > 0
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.7
+                        text: qsTr("A disconnected program keeps running, but no longer hears this microphone until you choose it there again. Discord with Krisp noise suppression does not let go of the previous microphone by itself: disconnect it here, or turn Krisp off in Discord.")
                     }
                 }
             }
